@@ -30,8 +30,8 @@
     font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--secondary); margin: 0 12px 5px; }
   .section-head .count { text-transform: none; letter-spacing: 0; }
   .card { background: var(--card); border-radius: var(--radius); overflow: hidden; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px;
-    padding: 6px 12px; position: relative; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px;
+    padding: 4px 12px; position: relative; }
   .row + .row::before { content: ""; position: absolute; top: 0; left: 12px; right: 0; height: .5px; background: var(--sep); }
   .row .lbl { flex: 1; }
   .row .sub { color: var(--secondary); font-size: 12px; }
@@ -106,6 +106,29 @@
   .hidden { display: none !important; }
   .off { opacity: .38; pointer-events: none; }
   .slider input[type=range] { width: 100px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .chips button { border: 0; font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 14px; background: var(--fill); cursor: pointer; }
+  .chips button.on { background: var(--accent); color: #fff; }
+  .hoverable { cursor: pointer; }
+  .hoverable:hover { background: rgba(0,122,255,.06); }
+  .hoverable.picked { background: rgba(94,92,230,.14); }
+  .seg.mini { margin: 0; width: 176px; padding: 1px; flex: none; }
+  .seg.mini button { padding: 2px 4px; font-size: 11px; }
+  .layer + .layer { border-top: .5px solid var(--sep); }
+  .lhead { cursor: pointer; }
+  .lhead .chev { width: 10px; font-size: 15px; }
+  .lbody { background: #fafafc; }
+  .lbody .row { padding-left: 30px; min-height: 34px; }
+  .lbody .row + .row::before { left: 30px; }
+  .inline { display: flex; align-items: center; gap: 8px; }
+  .inline .num { width: 52px; }
+  .wells { display: flex; gap: 4px; }
+  .wells input[type=color] { width: 20px; height: 20px; }
+  .chips.left { justify-content: flex-start; }
+  .chip-x { margin-left: 4px; opacity: .5; }
+  #pr_where { flex: none; max-width: 110px; }
+  body { overflow-x: hidden; }
+  .txt { min-width: 0; width: 0; flex: 1; font: inherit; border: 0; background: var(--fill); border-radius: 7px; padding: 6px 8px; }
 </style>
 </head>
 <body>
@@ -113,6 +136,7 @@
 
 <div class="seg" id="mainSeg">
   <button data-page="graphics" class="on">Graphics</button>
+  <button data-page="analysis">Analysis</button>
   <button data-page="metrics">Metrics</button>
 </div>
 <div id="status">Connecting…</div>
@@ -121,22 +145,50 @@
 <div id="page-graphics">
   <div class="section">
     <div class="card">
-      <div class="row"><span class="lbl"><b>Custom graphics</b> <div class="sub">Off = Forma's own style. Your settings are kept.</div></span>
+      <div class="row"><span class="lbl"><b>Custom graphics</b> <span class="sub">off = Forma's look</span></span>
         <label class="switch"><input type="checkbox" id="g_on"><span></span></label></div>
+      <div class="row"><div class="chips left" id="pr_chips"></div></div>
+      <div class="row disclosure" id="pr_head"><span class="lbl">Save or manage presets <span class="sub" id="pr_sub"></span></span><span class="chev" id="pr_chev">›</span></div>
+      <div class="fnbody hidden" id="pr_body">
+        <div id="pr_list"></div>
+        <div class="row"><input type="text" id="pr_name" placeholder="Name for the current look" class="txt">
+          <select id="pr_where"><option value="studio">PUPA</option><option value="project">This project</option></select>
+          <button class="btn" id="pr_saveBtn">Save</button></div>
+      </div>
     </div>
   </div>
-  <div id="cards"></div>
 
-  <div class="section" id="tolSection">
-    <div class="section-head"><span>Outline detection</span></div>
+  <div class="section">
+    <div class="section-head"><span>Layers</span><span class="count">tap a name for details</span></div>
+    <div class="card" id="cards"></div>
+  </div>
+
+  <div class="section">
     <div class="card">
-      <div class="row"><span class="lbl">Join faces with gaps up to <div class="sub">Small gaps and steps between parts are ignored</div></span>
-        <span><input type="number" class="num" id="tol_gap" min="0" step="0.05"> m</span></div>
-      <div class="row"><span class="lbl">Treat as one plane up to <div class="sub">Faces at a smaller angle count as flat</div></span>
-        <span><input type="number" class="num" id="tol_angle" min="0.1" step="0.5"> °</span></div>
+      <div class="row disclosure" id="set_head"><span class="lbl">Settings</span><span class="chev" id="set_chev">›</span></div>
+      <div class="fnbody hidden" id="set_body">
+        <div class="row"><span class="lbl">Keep buildings clickable <div class="sub">Recolours Forma's buildings so they stay selectable; Forma's thin lines stay</div></span>
+          <label class="switch"><input type="checkbox" id="g_click"><span></span></label></div>
+        <div class="row"><span class="lbl">Update after edits</span>
+          <label class="switch"><input type="checkbox" id="g_auto"><span></span></label></div>
+        <div id="g_selRows">
+          <div class="row"><span class="lbl">Show selection</span>
+            <span class="inline"><input type="color" id="sel_col"><label class="switch"><input type="checkbox" id="sel_on"><span></span></label></span></div>
+          <div id="sel_colRow"></div>
+        </div>
+        <div id="tolSection">
+          <div class="row"><span class="lbl">Outline: join gaps up to</span><span><input type="number" class="num" id="tol_gap" min="0" step="0.05"> m</span></div>
+          <div class="row"><span class="lbl">Outline: flat up to</span><span><input type="number" class="num" id="tol_angle" min="0.1" step="0.5"> °</span></div>
+        </div>
+        <div class="row"><span class="lbl"></span><button class="btn" id="btnRefresh">Refresh geometry</button><button class="btn" id="btnReset">Reset</button></div>
+      </div>
     </div>
+    <div class="foot">View only: nothing is saved to the proposal. Closing the panel restores Forma's look.</div>
   </div>
+</div>
 
+<!-- ================= ANALYSIS ================= -->
+<div id="page-analysis" class="hidden">
   <div class="section" id="aboveSection">
     <div class="section-head"><span>Floors above</span></div>
     <div class="card">
@@ -144,6 +196,8 @@
         <label class="switch"><input type="checkbox" id="ab_on"><span></span></label></div>
       <div class="row ab-dep"><span class="lbl">Above floor</span>
         <div class="stepper"><button id="ab_minus">−</button><span id="ab_floor">5</span><button id="ab_plus">+</button></div></div>
+      <div class="row ab-dep"><span class="lbl">Quick</span><div class="chips" id="ab_quick">
+        <button data-f="3">3</button><button data-f="5">5</button><button data-f="7">7</button><button data-f="9">9</button><button data-f="12">12</button></div></div>
       <div class="row ab-dep"><span class="lbl">Colour</span><input type="color" id="ab_col" value="#007aff"></div>
       <div class="row ab-dep"><span class="lbl">Include base buildings</span>
         <label class="switch"><input type="checkbox" id="ab_base"><span></span></label></div>
@@ -162,12 +216,15 @@
         <span><input type="number" class="num" id="ds_from" min="0" step="0.5"> m</span></div>
       <div class="row ds-dep"><span class="lbl">Not further than</span>
         <span><input type="number" class="num" id="ds_to" min="0" step="0.5"> m</span></div>
+      <div class="row ds-dep"><span class="lbl">Quick</span><div class="chips" id="ds_quick">
+        <button data-r="2-6">2–6 m</button><button data-r="2-8">2–8 m</button><button data-r="2-12">2–12 m</button><button data-r="6-12">6–12 m</button></div></div>
       <div class="row ds-dep"><span class="lbl">Gradient <div class="sub">Closer facades get the stronger colour</div></span>
         <label class="switch"><input type="checkbox" id="ds_grad"><span></span></label></div>
       <div class="row ds-dep"><span class="lbl" id="ds_colLbl">Colour</span><input type="color" id="ds_col"></div>
       <div class="row ds-dep ds-grad"><span class="lbl">Colour at the far limit</span><input type="color" id="ds_farCol"></div>
       <div class="row ds-dep"><span class="lbl">Distance on facades <div class="sub">One number in the centre of each group</div></span>
         <label class="switch"><input type="checkbox" id="ds_labels"><span></span></label></div>
+      <div class="row ds-dep"><span class="lbl">Highlight colour <div class="sub">For affected units</div></span><input type="color" id="ds_hoverCol"></div>
       <div class="row ds-dep ds-lab"><span class="lbl">Text colour</span><input type="color" id="ds_labelCol"></div>
       <div class="row ds-dep ds-lab"><span class="lbl">Text height</span><span><input type="number" class="num" id="ds_labelSize" min="0.3" step="0.1"> m</span></div>
       <div class="row ds-dep"><span class="lbl">Include base buildings <div class="sub">Also check option buildings against context</div></span>
@@ -177,6 +234,8 @@
         <div class="row"><span class="lbl">Floors affected</span><span class="val" id="ds_sFloors"></span></div>
         <div class="row"><span class="lbl">Units affected</span><span class="val" id="ds_sUnits"></span></div>
         <div class="row"><span class="lbl">Unit facade in range</span><span class="val" id="ds_sUnitFacade"></span></div>
+        <div class="row"><span class="lbl">Highlight affected units <div class="sub">All of them, in the hover colour. Or tap one unit in Details</div></span>
+          <label class="switch"><input type="checkbox" id="ds_units"><span></span></label></div>
         <div class="row"><span class="lbl"></span><button class="btn" id="ds_csv">Copy CSV</button></div>
       </div>
       <div class="row ds-dep disclosure" id="ds_head"><span class="lbl">Details <div class="sub" id="ds_sub">–</div></span><span class="chev" id="ds_chev">›</span></div>
@@ -185,11 +244,7 @@
     <div class="foot">Checked floor by floor: from every metre of each option building facade, straight out to the first wall of another building at the same height. Distances are grouped in 1 m steps; each group shows its shortest distance in its centre, if the number fits. Units need floors split into units in Forma. Vegetation is never counted.</div>
   </div>
 
-  <div class="btns">
-    <button class="btn" id="btnRefresh">Refresh geometry</button>
-    <button class="btn" id="btnReset">Reset to Forma style</button>
-  </div>
-  <div class="foot">View only: nothing is saved to the proposal. Closing the panel restores Forma's own style. While a layer is set to Custom or switched off, its buildings can't be clicked in the scene.</div>
+  <div class="foot">Analysis works with any graphics, also with Custom graphics off. It updates after edits when "Update after edits" is on (Graphics page).</div>
 </div>
 
 <!-- ================= METRICS ================= -->
@@ -630,10 +685,10 @@ function outlineEdges(triArrays, gap = 0.2, angleDeg = 3) {
 // GRAPHICS
 // =====================================================================
 const DEFAULTS = {
-  all:  { visible: true, palette: "pastel", seed: 0, mode: "original", faces: true, faceCol: "#f2f2f7", lines: true, linesCol: "#8e8e93", linesW: 0.05, outline: true, outlineCol: "#1c1c1e", outlineW: 0.15 },
-  opt:  { visible: true, palette: "pastel", seed: 0, mode: "original", fnOn: false, fnOpen: false, fnItems: {}, faces: true, faceCol: "#ffffff", lines: true, linesCol: "#8e8e93", linesW: 0.05, outline: true, outlineCol: "#1c1c1e", outlineW: 0.15 },
-  base: { visible: true, palette: "pastel", seed: 0, mode: "original", fnOn: false, fnOpen: false, fnItems: {}, faces: true, faceCol: "#e5e5ea", lines: false, linesCol: "#aeaeb2", linesW: 0.05, outline: true, outlineCol: "#8e8e93", outlineW: 0.1 },
-  veg:  { visible: true, palette: "pastel", seed: 0, mode: "original", faces: true, faceCol: "#a8c69a", opacity: 1, lines: false, linesCol: "#7a9a6e", linesW: 0.05, outline: false, outlineCol: "#5b7f4f", outlineW: 0.05 },
+  all:  { visible: true, palette: "grey", cols: null, open: false, seed: 0, mode: "original", faces: true, faceCol: "#f2f2f7", lines: true, linesCol: "#8e8e93", linesW: 0.05, outline: true, outlineCol: "#1c1c1e", outlineW: 0.15 },
+  opt:  { visible: true, palette: "grey", cols: null, open: true, seed: 0, mode: "original", fnOn: false, fnOpen: false, fnItems: {}, faces: true, faceCol: "#ffffff", lines: true, linesCol: "#8e8e93", linesW: 0.05, outline: true, outlineCol: "#1c1c1e", outlineW: 0.15 },
+  base: { visible: true, palette: "grey", cols: null, open: false, seed: 0, mode: "original", fnOn: false, fnOpen: false, fnItems: {}, faces: true, faceCol: "#e5e5ea", lines: false, linesCol: "#aeaeb2", linesW: 0.05, outline: true, outlineCol: "#8e8e93", outlineW: 0.1 },
+  veg:  { visible: true, palette: "grey", cols: null, open: false, seed: 0, mode: "original", faces: true, faceCol: "#a8c69a", opacity: 1, lines: false, linesCol: "#7a9a6e", linesW: 0.05, outline: false, outlineCol: "#5b7f4f", outlineW: 0.05 },
 };
 const LAYERS = [
   { key: "all",  title: "Overall",          foot: "Changes here are copied to Option and Base buildings." },
@@ -646,7 +701,10 @@ let state = {
   g: JSON.parse(JSON.stringify(DEFAULTS)),
   above: { on: false, floor: 5, col: "#007aff", base: false, fh: 3 },
   tol: { gap: 0.2, angle: 3 },
-  dist: { on: false, from: 2, to: 8, col: "#ff3b30", grad: true, farCol: "#ffcc00", labels: true, labelCol: "#1c1c1e", labelSize: 1.2, base: false, open: false },
+  dist: { on: false, from: 2, to: 8, col: "#c4001a", grad: true, farCol: "#ffe58a", hoverCol: "#5e5ce6", showUnits: false, labels: true, labelCol: "#1c1c1e", labelSize: 1.2, base: false, open: false },
+  sel: { on: true, col: "#2f80ed" },
+  selectable: true,
+  auto: true,
   page: "graphics", tab: "facade", scope: "option",
 };
 
@@ -658,45 +716,43 @@ const fnSection = key => `
         <div class="row"><span class="lbl">Override colours <div class="sub">Paints units of the chosen functions on top</div></span>${sw(key + "_fnOn")}</div>
         <div id="${key}_fnList"></div>
       </div>`;
-// soft palettes: neighbours differ, but nothing shouts
+// muted palettes: buildings differ from each other, but stay soft and greyish
 const PALETTES = {
-  pastel:  { name: "Pastel",       cols: ["#ffd6d6", "#fff1c4", "#c8f0d4", "#c6e7f5", "#ddd0ee", "#ffd9e8", "#d3e6ff", "#ffe2c2"] },
-  warm:    { name: "Warm",         cols: ["#ffe5d9", "#ffd3da", "#f7c6ce", "#ffdcb8", "#fff3c4", "#f6dfcd", "#fdd4b0", "#f5e8e3"] },
-  cool:    { name: "Cool",         cols: ["#d6f2f8", "#c4ebf3", "#d3e6ff", "#c3dcff", "#ddd0ee", "#dbe5e0", "#c9e8dc", "#d6daf0"] },
-  neutral: { name: "Soft neutral", cols: ["#f2f2f7", "#e7e7ec", "#ede6db", "#e3e8e4", "#e8e1ef", "#f0e6e4", "#e1e8ee", "#ebebe0"] },
-  earth:   { name: "Earth",        cols: ["#eef1d4", "#dde4c4", "#fdf9e3", "#f8ebd2", "#ecdcc8", "#e3eacb", "#d9e2c2", "#f2ece0"] },
+  grey:  { name: "Grey pastel", cols: ["#e9dede", "#ebe6d8", "#dbe5dc", "#d9e3e8", "#e0dde8", "#e8dde2", "#dae0ea", "#e8e0d4"] },
+  warm:  { name: "Warm grey",   cols: ["#eee7e1", "#e9dfda", "#e4dbd4", "#ede4d8", "#efebdf", "#e7ded5", "#e9e1db", "#f1ece6"] },
+  cool:  { name: "Cool grey",   cols: ["#e2e7eb", "#dce4e9", "#dae1e7", "#d6dee4", "#e0e1e9", "#dee4e1", "#d9e3de", "#e3e5eb"] },
+  sage:  { name: "Sage",        cols: ["#e0e6dd", "#d9e0d4", "#e6e9dd", "#d4ddd1", "#e3e7da", "#dce3d9", "#e9ece3", "#d7ded7"] },
+  greys: { name: "Greys",       cols: ["#f2f2f2", "#e9e9ea", "#e1e1e3", "#d8d8db", "#ededed", "#e4e4e6", "#dcdcdf", "#d2d2d5"] },
 };
+const colsOf = s => (s.cols && s.cols.length ? s.cols : (PALETTES[s.palette] || PALETTES.grey).cols);
 const hashStr = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
-const lineRows = (key, k, title, sub) => `
-      <div class="row ${key}-cr"><span class="lbl">${title} <div class="sub">${sub}</div></span>${sw(key + "_" + k)}</div>
-      <div class="row ${key}-cr ${key}-${k}"><span class="lbl">Colour</span><input type="color" id="${key}_${k}Col"></div>
-      <div class="row ${key}-cr ${key}-${k}"><span class="lbl">Width</span>
-        <div class="slider"><input type="range" id="${key}_${k}Range" min="0.05" max="1" step="0.05">
-        <input type="number" class="num" id="${key}_${k}W" min="0.01" step="0.01"> m</div></div>`;
-function cardHtml({ key, title, foot }) {
+const lineRow = (key, k, title) => `
+      <div class="row ${key}-cr"><span class="lbl">${title}</span>
+        <span class="inline"><span class="inline ${key}-${k}"><input type="color" id="${key}_${k}Col">
+          <input type="number" class="num" id="${key}_${k}W" min="0.01" step="0.05"> m</span>${sw(key + "_" + k)}</span></div>`;
+function cardHtml({ key, title }) {
   return `
-  <div class="section">
-    <div class="section-head"><span>${title}</span><span class="count" id="${key}_count"></span></div>
-    <div class="card">
-      <div class="row"><span class="lbl"><b>Visible</b></span>${sw(key + "_visible")}</div>
-      <div class="row ${key}-v"><span class="lbl">Style</span>
-        <div class="seg small" id="${key}_mode" style="margin:0;width:215px">
-          <button data-mode="original">Forma</button><button data-mode="custom">Custom</button><button data-mode="random">Random</button>
-        </div></div>
-      <div class="row ${key}-r"><span class="lbl">Palette <div class="sub" id="${key}_palName"></div></span>
+  <div class="layer">
+    <div class="row lhead" id="${key}_head"><span class="chev" id="${key}_chev">›</span>
+      <span class="lbl"><b>${title}</b> <span class="src" id="${key}_count"></span></span>
+      <div class="seg mini" id="${key}_mode"><button data-mode="original">Forma</button><button data-mode="custom">Custom</button><button data-mode="random">Random</button></div>
+      ${sw(key + "_visible")}</div>
+    <div class="lbody hidden" id="${key}_body">
+      <div class="row ${key}-r"><span class="lbl">Palette <span class="sub" id="${key}_palName"></span></span>
         <div class="palettes" id="${key}_pal">${Object.entries(PALETTES).map(([id, p]) =>
           `<button class="pal" data-pal="${id}" title="${p.name}">${p.cols.slice(0, 4).map(c => `<i style="background:${c}"></i>`).join("")}</button>`).join("")}</div></div>
-      <div class="row ${key}-r"><span class="lbl">Colours per building <div class="sub">Each building keeps its colour until you shuffle</div></span>
-        <button class="btn" id="${key}_shuffle">Shuffle</button></div>
-      <div class="row ${key}-c"><span class="lbl">Faces <div class="sub">Off = lines only</div></span>${sw(key + "_faces")}</div>
-      <div class="row ${key}-c ${key}-faces"><span class="lbl">Face colour</span><input type="color" id="${key}_faceCol"></div>
-      ${key === "veg" ? `<div class="row ${key}-c ${key}-faces"><span class="lbl">Opacity <div class="sub">Lower = more see-through</div></span>
+      <div class="row ${key}-r"><span class="lbl">Colours</span>
+        <span class="inline"><span class="wells" id="${key}_wells">${[0,1,2,3,4,5,6,7].map(i => `<input type="color" id="${key}_w${i}">`).join("")}</span>
+        <button class="btn" id="${key}_shuffle">Shuffle</button></span></div>
+      <div class="row ${key}-c"><span class="lbl">Faces</span>
+        <span class="inline"><span class="inline ${key}-faces"><input type="color" id="${key}_faceCol"></span>${sw(key + "_faces")}</span></div>
+      ${key === "veg" ? `<div class="row ${key}-c ${key}-faces"><span class="lbl">Opacity</span>
         <div class="slider"><input type="range" id="veg_opacity" min="0.1" max="1" step="0.05"><span class="val" id="veg_opacityVal"></span></div></div>` : ""}
       ${key === "opt" || key === "base" ? fnSection(key) : ""}
-      ${lineRows(key, "lines", "All lines", "Every edge, incl. floor lines. No triangle diagonals")}
-      ${lineRows(key, "outline", "Outline", "Outer geometry edges only, drawn on top")}
+      ${lineRow(key, "lines", "All lines")}
+      ${lineRow(key, "outline", "Outline")}
+      <div class="row ${key}-o"><span class="sub">${key === "all" ? "Choose a style to set option and base buildings together." : "Forma's own look."}</span></div>
     </div>
-    ${foot ? `<div class="foot">${foot}</div>` : ""}
   </div>`;
 }
 $("cards").innerHTML = LAYERS.map(cardHtml).join("");
@@ -704,13 +760,13 @@ $("cards").innerHTML = LAYERS.map(cardHtml).join("");
 // write state into the controls
 function syncCard(key) {
   const s = state.g[key];
+  if (!PALETTES[s.palette] && !s.cols) s.palette = "grey";
   document.querySelectorAll(`#${key}_mode button`).forEach(b => b.classList.toggle("on", b.dataset.mode === s.mode));
   $(key + "_faces").checked = s.faces;
   $(key + "_faceCol").value = s.faceCol;
   for (const k of ["lines", "outline"]) {
     $(`${key}_${k}`).checked = s[k];
     $(`${key}_${k}Col`).value = s[k + "Col"];
-    $(`${key}_${k}Range`).value = s[k + "W"];
     $(`${key}_${k}W`).value = s[k + "W"];
   }
   if (key === "veg") { $("veg_opacity").value = s.opacity; $("veg_opacityVal").textContent = Math.round(s.opacity * 100) + " %"; }
@@ -720,9 +776,14 @@ function syncCard(key) {
   document.querySelectorAll(`.${key}-c`).forEach(r => r.classList.toggle("hidden", !custom));
   document.querySelectorAll(`.${key}-r`).forEach(r => r.classList.toggle("hidden", !random));
   document.querySelectorAll(`.${key}-cr`).forEach(r => r.classList.toggle("hidden", !custom && !random));
-  document.querySelectorAll(`.${key}-v, .${key}-c, .${key}-r, .${key}-cr`).forEach(r => r.classList.toggle("off", !s.visible));
+  document.querySelectorAll(`.${key}-o`).forEach(r => r.classList.toggle("hidden", custom || random || key === "opt" || key === "base"));
+  $(key + "_body").classList.toggle("off", !s.visible);
+  $(key + "_mode").classList.toggle("off", !s.visible);
+  $(key + "_chev").classList.toggle("open", !!s.open);
+  $(key + "_body").classList.toggle("hidden", !s.open);
   document.querySelectorAll(`#${key}_pal .pal`).forEach(b => b.classList.toggle("on", b.dataset.pal === s.palette));
-  $(key + "_palName").textContent = PALETTES[s.palette]?.name || "";
+  $(key + "_palName").textContent = PALETTES[s.palette]?.name || "Own colours";
+  colsOf(s).forEach((c, i) => { if ($(`${key}_w${i}`)) $(`${key}_w${i}`).value = c; });
   document.querySelectorAll(`.${key}-faces`).forEach(r => r.classList.toggle("dim", !s.faces));
   document.querySelectorAll(`.${key}-lines`).forEach(r => r.classList.toggle("dim", !s.lines));
   document.querySelectorAll(`.${key}-outline`).forEach(r => r.classList.toggle("dim", !s.outline));
@@ -730,13 +791,14 @@ function syncCard(key) {
 function syncMaster() {
   $("g_on").checked = state.on;
   $("cards").classList.toggle("off", !state.on);
-  $("aboveSection").classList.toggle("off", !state.on);
   $("tolSection").classList.toggle("off", !state.on);
-  $("distSection").classList.toggle("off", !state.on);
+  $("g_selRows").classList.toggle("off", !state.on);
+  $("pr_chips").classList.toggle("off", false);
 }
 function syncAbove() {
   const a = state.above;
   $("ab_on").checked = a.on; $("ab_floor").textContent = a.floor; $("ab_col").value = a.col;
+  document.querySelectorAll("#ab_quick button").forEach(b => b.classList.toggle("on", +b.dataset.f === a.floor));
   $("ab_base").checked = a.base; $("ab_fh").value = a.fh;
   document.querySelectorAll(".ab-dep").forEach(r => r.classList.toggle("hidden", !a.on));
   $("ab_foot").textContent = `Colours floor ${a.floor + 1} and up. Option buildings use their own floor heights from Forma` +
@@ -750,10 +812,14 @@ const layerState = {};                             // layer -> { hidden:[], mesh
 let aboveMeshId = null;
 let groupsLoaded = false;
 
+const groupsAll = { opt: [], base: [], veg: [] };  // the same, plus every child element (for Forma's own colouring)
 async function loadGroups() {
   const { option, base } = await buildingGroups();
   groups.opt = option; groups.base = base;
   groups.veg = await Forma.geometry.getPathsByCategory({ category: "vegetation" });
+  const allB = await Forma.geometry.getPathsByCategory({ category: "building" });
+  const under = tops => { const set = new Set(tops); return allB.filter(p => set.has(p) || tops.some(t => p.startsWith(t + "/"))); };
+  groupsAll.opt = under(option); groupsAll.base = under(base); groupsAll.veg = groups.veg.slice();
   $("opt_count").textContent = `${groups.opt.length}`;
   $("base_count").textContent = `${groups.base.length}`;
   $("veg_count").textContent = `${groups.veg.length}`;
@@ -817,6 +883,11 @@ async function setHidden(key, want) {
   }
 }
 
+async function clearColours(key) {
+  const ls = layerState[key] ||= { hidden: [], meshIds: [] };
+  if (ls.colored?.length) { try { await Forma.render.elementColors.clear({ paths: ls.colored }); } catch {} }
+  ls.colored = [];
+}
 async function clearMeshes(key) {
   const ls = layerState[key] ||= { hidden: [], meshIds: [] };
   for (const id of ls.meshIds) { try { await Forma.render.remove({ id }); } catch {} }
@@ -839,14 +910,36 @@ async function applyLayer(key) {
       for (const c of toChunks(p, nor, col)) ls0.meshIds.push((await Forma.render.addMesh({ geometryData: c })).id);
     }
   };
-  if (mode === "original") { await setHidden(key, false); await drawFunctions(); return; }
-  if (mode === "hidden" || !groups[key].length) { await setHidden(key, mode === "hidden"); return; }
+  if (mode === "original") { await clearColours(key); await setHidden(key, false); await drawFunctions(); return; }
+  if (mode === "hidden" || !groups[key].length) { await clearColours(key); await setHidden(key, mode === "hidden"); return; }
   const g = await geometryOf(key);
   const ls = layerState[key];
   const add = async (pos, nor, col, alpha = 255) => { for (const c of toChunks(pos, nor, col, 600000, alpha)) ls.meshIds.push((await Forma.render.addMesh({ geometryData: c })).id); };
+  const cols = colsOf(s);
+  const colourOf = p => mode === "random" ? cols[hashStr(p + "#" + s.seed) % cols.length] : s.faceCol;
+  // clickable: keep Forma's own buildings (so they can be selected) and recolour them; Forma's thin lines stay
+  if (state.selectable && (mode === "random" || s.faces)) {
+    const map = new Map();
+    for (const top of groups[key]) {
+      const c = colourOf(top);
+      for (const p of groupsAll[key]) if (p === top || p.startsWith(top + "/")) map.set(p, c);
+    }
+    await clearColours(key);
+    await setHidden(key, false);
+    await Forma.render.elementColors.set({ pathsToColor: map });
+    ls.colored = [...map.keys()];
+    await drawFunctions();
+    for (const k of ["lines", "outline"]) {
+      if (!s[k] || !g.edges[k]) continue;
+      const w = Math.max(0.01, s[k + "W"]);
+      if (!g.bars[k] || g.bars[k].w !== w) g.bars[k] = { w, ...barsFromEdges(g.edges[k], w) };
+      await add(g.bars[k].pos, g.bars[k].nor, s[k + "Col"]);
+    }
+    return;
+  }
+  await clearColours(key);
   if (mode === "random") {
     // one colour per building, picked from the palette by the building's path, so it stays the same until shuffled
-    const cols = PALETTES[s.palette]?.cols || PALETTES.pastel.cols;
     const byCol = {};
     for (const p of groups[key]) {
       const [tri] = await trianglesFor([p]);
@@ -966,9 +1059,8 @@ function triangulate(pts) {
 }
 
 // walls and roof of each enabled unit, pushed 3 cm outwards so they draw over the building
-function functionGeometry(spaces, enabled) {
+function functionGeometry(spaces, enabled, OFF = 0.03) {
   const byCol = {};
-  const OFF = 0.03;
   for (const sp of spaces) {
     const key = (sp.keys || []).find(k => enabled[k]);   // function first, then program
     if (!key) continue;
@@ -1030,7 +1122,7 @@ const floorCache = new Map();   // path -> floors
 async function applyAbove() {
   if (aboveMeshId) { try { await Forma.render.remove({ id: aboveMeshId }); } catch {} aboveMeshId = null; }
   const a = state.above;
-  if (!a.on || !state.on) return;
+  if (!a.on) return;
   const jobs = groups.opt.map(p => ({ p, own: true }));
   if (a.base) for (const p of groups.base) jobs.push({ p, own: false });
   const pos = [];
@@ -1166,7 +1258,7 @@ async function applyDist() {
   for (const id of distMeshIds) { try { await Forma.render.remove({ id }); } catch {} }
   distMeshIds = []; distRes = null;
   const D = state.dist;
-  if (!D.on || !state.on) { renderDistList(); return; }
+  if (!D.on) { renderDistList(); showUnits(); return; }
   const from = Math.min(D.from, D.to), to = Math.max(D.from, D.to);
   const opt = groups.opt, all = D.base ? [...groups.opt, ...groups.base] : groups.opt;
   status(`Checking facades floor by floor (${opt.length} buildings)…`);
@@ -1275,11 +1367,13 @@ async function applyDist() {
   const units = await unitStats(strips);
   const floors = [...floorStats.values()];
   distRes = {
-    floors, units,
+    floors, units, strips,
     total: floors.reduce((s, f) => s + f.total, 0), hit: floors.reduce((s, f) => s + f.hit, 0),
     floorsHit: floors.filter(f => f.hit > 0).length,
   };
+  pickedRow = null;
   renderDistList();
+  showUnits();
   status(distRes.hit ? `${Math.round(distRes.hit)} m² of facade between ${from} and ${to} m.` : `No facades between ${from} and ${to} m.`);
 }
 
@@ -1344,8 +1438,8 @@ async function renderDistList() {
   const D = state.dist, R = distRes;
   const f0 = v => Math.round(v).toLocaleString("lt-LT");
   const p0 = (a, b) => b ? Math.round(100 * a / b) + " %" : "–";
-  $("ds_count").textContent = D.on && state.on && R ? (R.units ? `${R.units.hitList.length} units` : `${R.floorsHit} floors`) : "";
-  const show = D.on && state.on && R;
+  $("ds_count").textContent = D.on && R ? (R.units ? `${R.units.hitList.length} units` : `${R.floorsHit} floors`) : "";
+  const show = D.on && R;
   $("ds_sum").classList.toggle("hidden", !show);
   if (show) {
     $("ds_sFacade").textContent = `${f0(R.hit)} m² of ${f0(R.total)} m² (${p0(R.hit, R.total)})`;
@@ -1361,18 +1455,71 @@ async function renderDistList() {
   const nm = async p => names[p] ||= await nameOf(p, 0).catch(() => p);
   let html = "";
   if (R.units) {
-    for (const u of R.units.hitList.slice(0, 100)) {
+    for (const [i, u] of R.units.hitList.slice(0, 100).entries()) {
       const fl = [...u.floors].sort((a, b) => a - b);
-      html += `<div class="row"><span class="lbl">${esc(await nm(u.path))} · fl. ${fl.length > 1 ? fl[0] + "–" + fl[fl.length - 1] : fl[0]} · ${esc(u.name)}
+      html += `<div class="row hoverable" data-u="${i}"><span class="lbl">${esc(await nm(u.path))} · fl. ${fl.length > 1 ? fl[0] + "–" + fl[fl.length - 1] : fl[0]} · ${esc(u.name)}
         <div class="sub">${f0(u.hit)} m² of ${f0(u.facade)} m² facade (${p0(u.hit, u.facade)})</div></span><span class="val">${u.dmin.toFixed(1)} m</span></div>`;
     }
     if (R.units.hitList.length > 100) html += `<div class="row"><span class="sub">+ ${R.units.hitList.length - 100} more (Copy CSV for all)</span></div>`;
   } else {
     for (const f of R.floors.filter(f => f.hit > 0).sort((a, b) => a.dmin - b.dmin).slice(0, 100))
-      html += `<div class="row"><span class="lbl">${esc(await nm(f.path))} · floor ${f.floor}<div class="sub">${f0(f.hit)} m² of ${f0(f.total)} m² facade (${p0(f.hit, f.total)})</div></span><span class="val">${f.dmin.toFixed(1)} m</span></div>`;
+      html += `<div class="row hoverable" data-f="${esc(f.path)}|${f.floor - 1}"><span class="lbl">${esc(await nm(f.path))} · floor ${f.floor}<div class="sub">${f0(f.hit)} m² of ${f0(f.total)} m² facade (${p0(f.hit, f.total)})</div></span><span class="val">${f.dmin.toFixed(1)} m</span></div>`;
   }
   $("ds_list").innerHTML = html || `<div class="row"><span class="sub">Nothing in range.</span></div>`;
+  document.querySelectorAll("#ds_list .hoverable").forEach(r => {
+    const key = r.dataset.u != null ? "u" + r.dataset.u : "f" + r.dataset.f;
+    r.classList.toggle("picked", pickedRow === key);
+    r.onclick = () => {
+      pickedRow = pickedRow === key ? null : key;
+      if (pickedRow) { state.dist.showUnits = false; $("ds_units").checked = false; }
+      document.querySelectorAll("#ds_list .hoverable").forEach(x => x.classList.toggle("picked", x === r && !!pickedRow));
+      showUnits();
+    };
+  });
 }
+let pickedRow = null;
+
+// highlight affected units in the scene: all of them (switch) or the one tapped in Details
+let hoverMeshId = null, hoverToken = 0;
+async function showUnits() {
+  const token = ++hoverToken;
+  for (const id of [hoverMeshId, ...extraHoverIds].filter(Boolean)) { try { await Forma.render.remove({ id }); } catch {} }
+  hoverMeshId = null; extraHoverIds = [];
+  const R = distRes;
+  if (!R || !state.dist.on) return;
+  let pos = [];
+  const unitGeo = list => {
+    const d = fnData.opt; if (!d) return [];
+    const want = new Set(list.map(u => u.path + "|" + u.unit));
+    const spaces = d.spaces.filter(s => want.has(s.path + "|" + s.unit)).map(s => ({ ...s, keys: ["u"] }));
+    return functionGeometry(spaces, { u: "x" }, 0.12).x || [];
+  };
+  const floorGeo = (path, fi) => {
+    const out = [];
+    for (const s of R.strips.filter(s => s.path === path && (fi == null || s.floor === fi))) {
+      const o = [s.n[0] * 0.12, s.n[1] * 0.12];
+      const q = [[s.s0[0]+o[0], s.s0[1]+o[1], s.za], [s.s1[0]+o[0], s.s1[1]+o[1], s.za], [s.s1[0]+o[0], s.s1[1]+o[1], s.zb], [s.s0[0]+o[0], s.s0[1]+o[1], s.zb]];
+      for (const v of [q[0], q[1], q[2], q[0], q[2], q[3]]) out.push(...v);
+    }
+    return out;
+  };
+  if (pickedRow) {
+    if (pickedRow[0] === "u" && R.units) pos = unitGeo([R.units.hitList[+pickedRow.slice(1)]]);
+    else if (pickedRow[0] === "f") { const [p, fi] = pickedRow.slice(1).split("|"); pos = floorGeo(p, +fi); }
+  } else if (state.dist.showUnits) {
+    if (R.units) pos = unitGeo(R.units.hitList);
+    else for (const p of new Set(R.strips.map(s => s.path))) pos.push(...floorGeo(p, null));
+  }
+  if (!pos.length) { if (pickedRow || state.dist.showUnits) status("Nothing to highlight: no unit outlines found for these buildings."); return; }
+  const { pos: p, nor } = faceGeometry([pos]);
+  const chunks = toChunks(p, nor, state.dist.hoverCol || "#5e5ce6");
+  const ids = [];
+  for (const c of chunks) ids.push((await Forma.render.addMesh({ geometryData: c })).id);
+  if (token !== hoverToken) { for (const id of ids) { try { await Forma.render.remove({ id }); } catch {} } return; }
+  hoverMeshId = ids[0];
+  extraHoverIds = ids.slice(1);
+}
+let extraHoverIds = [];
 
 async function distCsv() {
   const R = distRes; if (!R) return;
@@ -1395,10 +1542,108 @@ function syncDist() {
   $("ds_base").checked = D.base; $("ds_grad").checked = D.grad; $("ds_farCol").value = D.farCol;
   $("ds_labels").checked = D.labels; $("ds_labelCol").value = D.labelCol; $("ds_labelSize").value = D.labelSize;
   $("ds_colLbl").textContent = D.grad ? "Colour at the near limit" : "Colour";
+  $("ds_hoverCol").value = D.hoverCol; $("ds_units").checked = !!D.showUnits;
+  document.querySelectorAll("#ds_quick button").forEach(b => b.classList.toggle("on", b.dataset.r === `${D.from}-${D.to}`));
   document.querySelectorAll(".ds-dep").forEach(r => r.classList.toggle("hidden", !D.on));
   document.querySelectorAll(".ds-grad").forEach(r => r.classList.toggle("hidden", !D.on || !D.grad));
   document.querySelectorAll(".ds-lab").forEach(r => r.classList.toggle("hidden", !D.on || !D.labels));
   if (!D.on) $("ds_list").classList.add("hidden");
+}
+
+// ---------- selection ----------
+// buildings drawn by the extension hide Forma's own building, so Forma's selection highlight is hidden too:
+// draw our own highlight on selected buildings that belong to a hidden layer
+let selPaths = [], selMeshId = null;
+async function applySel() {
+  if (selMeshId) { try { await Forma.render.remove({ id: selMeshId }); } catch {} selMeshId = null; }
+  if (!state.on || !state.sel.on || !selPaths.length) return;
+  const hidden = Object.values(layerState).flatMap(l => [...(l.hidden || []), ...(l.colored || [])]);
+  const isHidden = p => hidden.some(h => p === h || p.startsWith(h + "/") || h.startsWith(p + "/"));
+  const pos = [];
+  for (const p of selPaths) {
+    if (!isHidden(p)) continue;
+    try {
+      const t = await Forma.geometry.getTriangles({ path: p });
+      if (t && t.length >= 9) clipAbove(t, -1e9, pos);
+    } catch {}
+  }
+  if (!pos.length) return;
+  const { pos: q, nor } = faceGeometry([new Float32Array(pos)]);
+  const [c] = toChunks(q, nor, state.sel.col, Infinity);
+  selMeshId = (await Forma.render.addMesh({ geometryData: c })).id;
+}
+
+// ---------- presets ----------
+// Graphics only. PUPA = built-in looks plus looks saved for the whole studio (Forma hub, every project).
+// "This project" = looks saved in the Forma project (everyone in the project sees them).
+const PRESET_KEY = "pupa-presets-v1";
+const veg = { visible: true, mode: "custom", faces: true, faceCol: "#c9dcc0", opacity: 0.7, lines: false, outline: false };
+const PUPA_PRESETS = [
+  { name: "White with outline", p: { g: {
+      opt: { visible: true, mode: "custom", faces: true, faceCol: "#ffffff", lines: true, linesCol: "#c7c7cc", linesW: 0.03, outline: true, outlineCol: "#1c1c1e", outlineW: 0.15 },
+      base: { visible: true, mode: "custom", faces: true, faceCol: "#ececf0", lines: false, outline: true, outlineCol: "#8e8e93", outlineW: 0.08 },
+      veg } } },
+  { name: "Faces only", p: { g: {
+      opt: { visible: true, mode: "custom", faces: true, faceCol: "#ffffff", lines: false, outline: false },
+      base: { visible: true, mode: "custom", faces: true, faceCol: "#ececf0", lines: false, outline: false },
+      veg } } },
+  { name: "Pastel buildings", p: { g: {
+      opt: { visible: true, mode: "random", palette: "grey", lines: true, linesCol: "#aeaeb2", linesW: 0.03, outline: true, outlineCol: "#3a3a3c", outlineW: 0.12 },
+      base: { visible: true, mode: "custom", faces: true, faceCol: "#ececf0", lines: false, outline: true, outlineCol: "#aeaeb2", outlineW: 0.06 },
+      veg } } },
+];
+function snapshot() {
+  const g = JSON.parse(JSON.stringify(state.g));
+  for (const k in g) { delete g[k].open; delete g[k].fnOpen; }
+  return { g, tol: { ...state.tol } };
+}
+function applyPreset(p, name) {
+  for (const k of Object.keys(DEFAULTS)) state.g[k] = { ...DEFAULTS[k], ...(p.g?.[k] || {}), open: state.g[k].open, fnOpen: state.g[k].fnOpen };
+  state.g.all = { ...DEFAULTS.all, open: state.g.all.open };
+  if (p.tol) state.tol = { ...state.tol, ...p.tol };
+  state.on = true;
+  state.preset = name;
+  LAYERS.forEach(l => syncCard(l.key)); syncMaster(); syncTol();
+  schedule("opt", "base", "veg", "sel");
+  renderPresets();
+  status(`"${name}" applied.`);
+}
+let presetStore = { project: [], studio: [] };
+async function storageCtx(scope) { return scope === "studio" ? (await Forma.project.get()).hubId : undefined; }
+async function loadPresets(scope) {
+  try {
+    const res = await Forma.extensions.storage.getTextObject({ key: PRESET_KEY, authcontext: await storageCtx(scope) });
+    presetStore[scope] = res?.data ? (JSON.parse(res.data).presets || []) : [];
+  } catch (e) { presetStore[scope] = []; console.warn("presets", scope, e); }
+}
+async function savePresets(scope) {
+  const can = scope === "studio" ? await Forma.getCanEditHub() : await Forma.getCanEdit();
+  if (!can) throw new Error(scope === "studio" ? "you need edit access to the PUPA hub" : "you need edit access to this project");
+  await Forma.extensions.storage.setObject({ key: PRESET_KEY, data: JSON.stringify({ presets: presetStore[scope] }), authcontext: await storageCtx(scope) });
+}
+function allPresets() {
+  return [
+    ...PUPA_PRESETS.map(p => ({ ...p, src: "pupa" })),
+    ...presetStore.studio.map(p => ({ ...p, src: "studio" })),
+    ...presetStore.project.map(p => ({ ...p, src: "project" })),
+  ];
+}
+function renderPresets() {
+  const list = allPresets();
+  $("pr_chips").innerHTML = list.map((p, i) =>
+    `<button data-i="${i}" class="${state.preset === p.name ? "on" : ""}" title="${p.src === "project" ? "This project" : "PUPA"}">${esc(p.name)}${p.src === "project" ? " ·P" : ""}</button>`).join("");
+  document.querySelectorAll("#pr_chips button").forEach(b => b.onclick = () => { const p = list[+b.dataset.i]; applyPreset(p.p, p.name); });
+  const own = list.filter(p => p.src !== "pupa");
+  $("pr_sub").textContent = own.length ? `${own.length} saved` : "";
+  $("pr_list").innerHTML = own.map(p => `
+    <div class="row"><span class="lbl">${esc(p.name)} <span class="sub">${p.src === "project" ? "This project" : "PUPA"}${p.saved ? " · " + new Date(p.saved).toLocaleDateString("lt-LT") : ""}</span></span>
+      <button class="btn pr-del" data-src="${p.src}" data-name="${esc(p.name)}">Delete</button></div>`).join("");
+  document.querySelectorAll("#pr_list .pr-del").forEach(b => b.onclick = async () => {
+    const scope = b.dataset.src, name = b.dataset.name;
+    presetStore[scope] = presetStore[scope].filter(p => p.name !== name);
+    try { await savePresets(scope); status(`"${name}" deleted.`); } catch (err) { status("Could not delete: " + err.message); await loadPresets(scope); }
+    renderPresets();
+  });
 }
 
 // ---------- apply queue (debounced, one at a time) ----------
@@ -1413,9 +1658,10 @@ async function flush() {
   busy = true;
   const keys = [...pending]; pending.clear();
   try {
+    if (keys.includes("reset")) await wipeScene();
     if (!groupsLoaded) await loadGroups();
     for (const k of keys) {
-      if (k === "above" || k === "dist") continue;
+      if (!["opt", "base", "veg"].includes(k)) continue;
       status(`Updating ${LAYERS.find(l => l.key === k)?.title.toLowerCase() || k}…`);
       await applyLayer(k);
     }
@@ -1423,6 +1669,7 @@ async function flush() {
     else if (!state.above.on) status("Up to date.");
     else status(status_above());
     if (keys.includes("dist")) await applyDist();
+    if (keys.some(k => ["opt", "base", "veg", "sel"].includes(k))) await applySel();
   } catch (e) { console.error(e); status("Something went wrong: " + e.message); }
   busy = false;
   saveState();
@@ -1431,31 +1678,42 @@ const status_above = () => `Up to date. Highlighting floors above ${state.above.
 
 // ---------- controls ----------
 function onLayerChange(key, field, value) {
+  if (state.preset) { state.preset = null; renderPresets(); }
   const targets = key === "all" ? ["all", "opt", "base"] : [key];
-  for (const t of targets) { state.g[t][field] = value; syncCard(t); }
+  const fields = typeof field === "object" ? field : { [field]: value };
+  for (const t of targets) { Object.assign(state.g[t], JSON.parse(JSON.stringify(fields))); syncCard(t); }
+  field = Object.keys(fields)[0];
   const layers = targets.filter(t => t !== "all");
   if (!state.on) { saveState(); return; }          // graphics switched off: keep the setting, draw nothing
   schedule(...layers);
   if (field === "mode" || field === "faces" || field === "visible") schedule("above");   // keep highlight on top of new copies
 }
 for (const { key } of LAYERS) {
-  document.querySelectorAll(`#${key}_mode button`).forEach(b => b.onclick = () => onLayerChange(key, "mode", b.dataset.mode));
+  document.querySelectorAll(`#${key}_mode button`).forEach(b => b.onclick = e => { e.stopPropagation(); if (state.g[key].mode !== b.dataset.mode && !state.g[key].open) { state.g[key].open = true; } onLayerChange(key, "mode", b.dataset.mode); });
+  $(key + "_head").onclick = e => {
+    if (e.target.closest(".seg, .switch")) return;
+    state.g[key].open = !state.g[key].open; syncCard(key); saveState();
+  };
   $(key + "_visible").onchange = e => onLayerChange(key, "visible", e.target.checked);
-  document.querySelectorAll(`#${key}_pal .pal`).forEach(b => b.onclick = () => onLayerChange(key, "palette", b.dataset.pal));
+  document.querySelectorAll(`#${key}_pal .pal`).forEach(b => b.onclick = () => onLayerChange(key, { palette: b.dataset.pal, cols: PALETTES[b.dataset.pal].cols.slice() }));
+  for (let i = 0; i < 8; i++) $(`${key}_w${i}`).onchange = e => {
+    const cols = colsOf(state.g[key]).slice(); cols[i] = e.target.value;
+    onLayerChange(key, { cols, palette: "own" });
+  };
   $(key + "_shuffle").onclick = () => onLayerChange(key, "seed", Math.floor(Math.random() * 1e6));
   $(key + "_faces").onchange = e => onLayerChange(key, "faces", e.target.checked);
   $(key + "_faceCol").oninput = e => onLayerChange(key, "faceCol", e.target.value);
   for (const k of ["lines", "outline"]) {
     $(`${key}_${k}`).onchange = e => onLayerChange(key, k, e.target.checked);
     $(`${key}_${k}Col`).oninput = e => onLayerChange(key, k + "Col", e.target.value);
-    $(`${key}_${k}Range`).oninput = e => { $(`${key}_${k}W`).value = e.target.value; };
-    $(`${key}_${k}Range`).onchange = e => onLayerChange(key, k + "W", parseFloat(e.target.value));
     $(`${key}_${k}W`).onchange = e => {
       const v = Math.max(0.01, parseFloat(String(e.target.value).replace(",", ".")) || 0.05);
       onLayerChange(key, k + "W", Math.round(v * 1000) / 1000);
     };
   }
 }
+$("pr_head").onclick = () => { $("pr_body").classList.toggle("hidden"); $("pr_chev").classList.toggle("open"); };
+$("set_head").onclick = () => { $("set_body").classList.toggle("hidden"); $("set_chev").classList.toggle("open"); };
 for (const key of ["opt", "base"]) {
   $(key + "_fnHead").onclick = () => {
     const s = state.g[key];
@@ -1476,6 +1734,13 @@ $("ds_labels").onchange = e => ds("labels", e.target.checked);
 $("ds_labelCol").oninput = e => ds("labelCol", e.target.value);
 $("ds_labelSize").onchange = e => ds("labelSize", Math.max(0.3, num(e.target.value, 1.2)));
 $("ds_base").onchange = e => ds("base", e.target.checked);
+document.querySelectorAll("#ab_quick button").forEach(b => b.onclick = () => ab("floor", +b.dataset.f));
+document.querySelectorAll("#ds_quick button").forEach(b => b.onclick = () => {
+  const [a, c] = b.dataset.r.split("-").map(Number);
+  state.dist.from = a; state.dist.to = c; syncDist(); schedule("dist");
+});
+$("ds_hoverCol").oninput = e => { state.dist.hoverCol = e.target.value; saveState(); showUnits(); };
+$("ds_units").onchange = e => { state.dist.showUnits = e.target.checked; pickedRow = null; renderDistList(); showUnits(); saveState(); };
 $("ds_head").onclick = () => { state.dist.open = !state.dist.open; renderDistList(); saveState(); };
 $("ds_csv").onclick = () => distCsv().catch(e => status("Copy failed: " + e.message));
 $("veg_opacity").oninput = e => { $("veg_opacityVal").textContent = Math.round(e.target.value * 100) + " %"; };
@@ -1484,7 +1749,22 @@ const setTol = (field, v) => { state.tol[field] = v; syncTol(); schedule("opt", 
 $("tol_gap").onchange = e => setTol("gap", Math.min(2, Math.max(0, parseFloat(String(e.target.value).replace(",", ".")) || 0)));
 $("tol_angle").onchange = e => setTol("angle", Math.min(30, Math.max(0.1, parseFloat(String(e.target.value).replace(",", ".")) || 3)));
 function syncTol() { $("tol_gap").value = state.tol.gap; $("tol_angle").value = state.tol.angle; }
-$("g_on").onchange = e => { state.on = e.target.checked; syncMaster(); schedule("opt", "base", "veg", "above", "dist"); };
+$("g_on").onchange = e => { state.on = e.target.checked; syncMaster(); schedule("opt", "base", "veg", "sel"); };
+$("sel_on").onchange = e => { state.sel.on = e.target.checked; syncSel(); schedule("sel"); };
+$("sel_col").oninput = e => { state.sel.col = e.target.value; schedule("sel"); };
+function syncSel() { $("sel_on").checked = state.sel.on; $("sel_col").value = state.sel.col; $("sel_col").classList.toggle("dim", !state.sel.on); $("g_click").checked = state.selectable; $("g_auto").checked = state.auto; }
+$("g_click").onchange = e => { state.selectable = e.target.checked; schedule("opt", "base", "veg", "sel"); };
+$("pr_saveBtn").onclick = async () => {
+  const name = $("pr_name").value.trim();
+  if (!name) { status("Type a name for the preset first."); return; }
+  const scope = $("pr_where").value;
+  await loadPresets(scope);
+  presetStore[scope] = presetStore[scope].filter(p => p.name !== name).concat([{ name, saved: Date.now(), p: snapshot() }]);
+  try { await savePresets(scope); state.preset = name; status(`"${name}" saved for ${scope === "studio" ? "PUPA" : "this project"}.`); $("pr_name").value = ""; }
+  catch (e) { status("Could not save: " + e.message); await loadPresets(scope); }
+  renderPresets();
+};
+Promise.all([loadPresets("studio"), loadPresets("project")]).then(renderPresets);
 const ab = (field, v) => { state.above[field] = v; syncAbove(); schedule("above"); };
 $("ab_on").onchange = e => ab("on", e.target.checked);
 $("ab_minus").onclick = () => ab("floor", Math.max(0, state.above.floor - 1));
@@ -1493,18 +1773,48 @@ $("ab_col").oninput = e => ab("col", e.target.value);
 $("ab_base").onchange = e => ab("base", e.target.checked);
 $("ab_fh").onchange = e => ab("fh", Math.max(1, parseFloat(e.target.value) || 3));
 
-$("btnRefresh").onclick = async () => {
-  triCache.clear(); floorCache.clear(); for (const k in geo) delete geo[k]; for (const k in fnData) delete fnData[k]; wallCache.clear();
-  for (const k of ["opt", "base", "veg"]) { await clearMeshes(k); await setHidden(k, false); }
+// remove everything this extension has drawn, coloured or hidden, in one go (nothing can be left behind)
+async function wipeScene() {
+  try { await Forma.render.cleanup(); } catch (e) { console.warn(e); }
+  try { await Forma.render.elementColors.clearAll(); } catch (e) { console.warn(e); }
+  try { await Forma.render.unhideAllElements(); } catch (e) { console.warn(e); }
+  for (const k in layerState) layerState[k] = { hidden: [], meshIds: [], colored: [] };
+  aboveMeshId = null; selMeshId = null; distMeshIds = []; hoverMeshId = null; extraHoverIds = [];
+}
+// forget all geometry read from Forma, so the next drawing reads the model again
+function forgetGeometry() {
+  triCache.clear(); floorCache.clear(); wallCache.clear();
+  for (const k in geo) delete geo[k];
+  for (const k in fnData) delete fnData[k];
   groupsLoaded = false;
+}
+$("btnRefresh").onclick = () => {
+  forgetGeometry();
   status("Reloading geometry…");
-  schedule("opt", "base", "veg", "above", "dist");
+  schedule("reset", "opt", "base", "veg", "above", "dist", "sel");
 };
+// redraw after every change to the model (move, edit, add, delete); waits until Forma has saved the change
+let editTimer = null;
+function onModelEdit() {
+  if (!state.auto) return;
+  clearTimeout(editTimer);
+  editTimer = setTimeout(async () => {
+    forgetGeometry();
+    const active = ["opt", "base", "veg"].filter(k => state.on && (state.g[k].mode !== "original" || !state.g[k].visible || state.g[k].fnOn));
+    if (active.length || state.above.on || state.dist.on) {
+      status("Model changed, updating…");
+      schedule("reset", ...active, "above", "dist", "sel");      // wipe the old drawing first, then redraw
+    } else loadGroups().catch(console.warn);
+  }, 400);
+}
+(Forma.udm?.subscribe ? Forma.udm.subscribe(onModelEdit, { debouncedPersistedOnly: true })
+                      : Forma.proposal.subscribe(onModelEdit, { debouncedPersistedOnly: true })).catch(e => console.warn("no model updates", e));
+$("g_auto").onchange = e => { state.auto = e.target.checked; saveState(); };
 $("btnReset").onclick = () => {
   state.g = JSON.parse(JSON.stringify(DEFAULTS));
-  state.above.on = false; state.on = true; state.dist.on = false; syncDist();
-  LAYERS.forEach(l => syncCard(l.key)); syncAbove(); syncMaster();
-  schedule("opt", "base", "veg", "above");
+  state.on = true; state.preset = null;
+  LAYERS.forEach(l => syncCard(l.key)); syncMaster(); renderPresets();
+  schedule("opt", "base", "veg", "sel");
 };
 
 // =====================================================================
@@ -1655,11 +1965,12 @@ function showPage(p) {
   document.querySelectorAll("#mainSeg button").forEach(b => b.classList.toggle("on", b.dataset.page === p));
   $("page-graphics").classList.toggle("hidden", p !== "graphics");
   $("page-metrics").classList.toggle("hidden", p !== "metrics");
+  $("page-analysis").classList.toggle("hidden", p !== "analysis");
   saveState();
 }
 document.querySelectorAll("#mainSeg button").forEach(b => b.onclick = () => showPage(b.dataset.page));
 
-const KEY = "pupa-forma-v3";
+const KEY = "pupa-forma-v3";   // same key: settings carry over
 function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
 function loadState() {
   try {
@@ -1673,6 +1984,10 @@ function loadState() {
     if (typeof s.on === "boolean") state.on = s.on;
     state.tol = { ...state.tol, ...(s.tol || {}) };
     state.dist = { ...state.dist, ...(s.dist || {}) };
+    if (state.dist.col === "#ff3b30" && state.dist.farCol === "#ffcc00") { state.dist.col = "#c4001a"; state.dist.farCol = "#ffe58a"; }   // old defaults
+    state.sel = { ...state.sel, ...(s.sel || {}) };
+    if (typeof s.selectable === "boolean") state.selectable = s.selectable;
+    if (typeof s.auto === "boolean") state.auto = s.auto;
     ["page", "tab", "scope"].forEach(k => { if (s[k]) state[k] = s[k]; });
   } catch {}
 }
@@ -1683,6 +1998,9 @@ syncAbove();
 syncMaster();
 syncTol();
 syncDist();
+syncSel();
+renderPresets();
+Forma.selection.subscribe(({ paths }) => { selPaths = paths || []; schedule("sel"); }).catch(console.warn);
 $("scope").value = state.scope;
 document.querySelectorAll("#subSeg button").forEach(x => x.classList.toggle("on", x.dataset.tab === state.tab));
 showPage(state.page);
@@ -1705,7 +2023,7 @@ status(`Connected to ${Forma.getProjectId()}.`);
 loadGroups().then(() => {
   for (const key of ["opt", "base"]) if (state.g[key].fnOpen) openFunctions(key).catch(console.error);
   const needs = state.on ? ["opt", "base", "veg"].filter(k => state.g[k].mode !== "original" || !state.g[k].visible || state.g[k].fnOn) : [];
-  if (needs.length || (state.on && (state.above.on || state.dist.on))) schedule(...needs, "above", "dist");
+  if (needs.length || state.above.on || state.dist.on) schedule(...needs, "above", "dist");
   else status(`Connected. ${groups.opt.length} option, ${groups.base.length} base buildings, ${groups.veg.length} vegetation.`);
 }).catch(e => { console.error(e); status("Could not read the scene: " + e.message); });
 </script>
