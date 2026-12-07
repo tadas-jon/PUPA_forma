@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PUPA Building metrics (test)</title>
+<style>
+  body { font: 12px/1.4 system-ui, sans-serif; margin: 10px; color: #222; }
+  h1 { font-size: 14px; margin: 0 0 8px; }
+  h2 { font-size: 12px; margin: 14px 0 4px; }
+  .bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+  button { font: inherit; padding: 4px 8px; cursor: pointer; }
+  .tabs button.on { background: #222; color: #fff; }
+  label { display: flex; gap: 4px; align-items: center; }
+  input[type=number] { width: 44px; font: inherit; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 6px; }
+  th, td { padding: 3px 4px; border-bottom: 1px solid #ddd; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+  tr.total td { font-weight: 600; border-top: 2px solid #222; }
+  .sw { display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: middle; border: 1px solid #0003; }
+  #status { color: #666; margin: 6px 0; min-height: 16px; }
+  .note { color: #888; font-size: 11px; margin-top: 8px; }
+  .src { color: #888; font-weight: 400; }
+</style>
+</head>
+<body>
+<h1>Building metrics (test)</h1>
+
+<div class="bar">
+  <button id="btnAll">All buildings</button>
+  <button id="btnSel">Selected</button>
+  <label><input type="checkbox" id="live"> Live on selection</label>
+  <button id="btnCsv">Copy CSV (this tab)</button>
+</div>
+<div class="bar tabs">
+  <button data-tab="facade" class="on">Facades</button>
+  <button data-tab="func">Functions</button>
+  <button data-tab="floors">Floors</button>
+</div>
+<div class="bar" id="facadeOpts">
+  <label>North offset <input type="number" id="north" value="0" step="1">°</label>
+  <label>Wall tolerance <input type="number" id="tol" value="5" step="1" min="0" max="45">°</label>
+</div>
+
+<div id="status">Ready.</div>
+<div id="out"></div>
+<p class="note" id="note"></p>
+
+<script type="module">
+import { Forma } from "https://esm.sh/forma-embedded-view-sdk/auto";
+
+const $ = id => document.getElementById(id);
+const f = v => v == null ? "–" : Math.round(v).toLocaleString("lt-LT");
+const pct = (a, b) => b ? (100 * a / b).toFixed(1) + "%" : "–";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let tab = "facade";
+let data = [];          // one entry per building
+let csvRows = [];       // rows for the current tab, for CSV
+
+const NOTES = {
+  facade: "m². Facade = triangles within the wall tolerance of vertical. N 315–45°, E 45–135°, S 135–225°, W 225–315°. Assumes project +Y = north (use North offset). Walls between touching buildings are counted.",
+  func: "m² GFA by function, from Forma Area metrics (same numbers as Forma's own panel).",
+  floors: "m² per floor. Source per building: 'units' = floor plans with units and functions; 'floors' = floor polygons only (no function per floor). Elevation is relative to the building base."
+};
+
+// ---------- geometry helpers ----------
+function analyseTriangles(tri, northOffsetDeg, tolDeg) {
+  const sinTol = Math.sin(tolDeg * Math.PI / 180);
+  const r = { facade: 0, N: 0, E: 0, S: 0, W: 0, roof: 0 };
+  for (let i = 0; i + 8 < tri.length; i += 9) {
+    const ax = tri[i+3]-tri[i], ay = tri[i+4]-tri[i+1], az = tri[i+5]-tri[i+2];
+    const bx = tri[i+6]-tri[i], by = tri[i+7]-tri[i+1], bz = tri[i+8]-tri[i+2];
+    const nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+    const len = Math.hypot(nx, ny, nz);
+    if (len === 0) continue;
+    const area = len / 2, uz = nz / len;
+    if (Math.abs(uz) <= sinTol) {
+      r.facade += area;
+      let a = Math.atan2(nx, ny) * 180 / Math.PI - northOffsetDeg;
+      a = ((a % 360) + 360) % 360;
+      if (a >= 315 || a < 45) r.N += area; else if (a < 135) r.E += area; else if (a < 225) r.S += area; else r.W += area;
+    } else if (uz > sinTol) r.roof += area;
+  }
+  return r;
+}
+
+function ringArea(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+    s += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(s) / 2;
+}
+const multiRingArea = rings => rings.length ? ringArea(rings[0]) - rings.slice(1).reduce((a, r) => a + ringArea(r), 0) : 0;
+
+// graphBuilding: levels with spaces, units with function -> area per level per function
+function floorsFromGraph(gb) {
+  const unitFn = {};
+  for (const u of gb.units || []) for (const sid of u.spaceIds || []) unitFn[sid] = u.properties?.function || "unassigned";
+  const floors = [];
+  let elev = 0;
+  (gb.levels || []).forEach((lv, i) => {
+    const surf = Object.fromEntries((lv.surfaces || []).map(s => [s.id, s]));
+    const loopPts = loop => loop.map(cs => {
+      const s = surf[cs.surfaceId];
+      return lv.points[cs.directionAToB ? s.pointA : s.pointB];
+    }).filter(Boolean);
+    const byFn = {};
+    let total = 0;
+    for (const sp of lv.spaces || []) {
+      let a = ringArea(loopPts(sp.outerLoop || []));
+      for (const hole of sp.innerLoops || []) a -= ringArea(loopPts(hole));
+      const fn = unitFn[sp.id] || "unassigned";
+      byFn[fn] = (byFn[fn] || 0) + a;
+      total += a;
+    }
+    floors.push({ no: i + 1, elevation: elev, height: lv.height, total, byFn });
+    elev += lv.height || 0;
+  });
+  return floors;
+}
+
+// grossFloorAreaPolygons: polygons with elevation -> area per floor (no function)
+function floorsFromGfa(polys) {
+  const byElev = new Map();
+  for (const p of polys) {
+    const k = Math.round((p.elevation || 0) * 100) / 100;
+    byElev.set(k, (byElev.get(k) || 0) + multiRingArea(p.grossFloorPolygon || []));
+  }
+  return [...byElev.entries()].sort((a, b) => a[0] - b[0])
+    .map(([elevation, total], i) => ({ no: i + 1, elevation, total, byFn: null }));
+}
+
+async function floorsOf(path) {
+  try {
+    const { element, elements } = await Forma.elements.getByPath({ path, recursive: true });
+    const all = [element, ...Object.values(elements || {}).filter(e => e && e !== element && e.urn !== element.urn)];
+    // prefer unit-based data
+    let floors = [];
+    for (const el of all) {
+      if (!el?.representations?.graphBuilding) continue;
+      const gb = await Forma.elements.representations.graphBuilding({ urn: el.urn });
+      if (gb?.data) floors = floors.concat(floorsFromGraph(gb.data));
+    }
+    if (floors.length) return { source: "units", floors };
+    let polys = [];
+    for (const el of all) {
+      if (!el?.representations?.grossFloorAreaPolygons) continue;
+      const g = await Forma.elements.representations.grossFloorAreaPolygons({ urn: el.urn });
+      if (g?.data) polys = polys.concat(g.data);
+    }
+    if (polys.length) return { source: "floors", floors: floorsFromGfa(polys) };
+  } catch (e) { console.warn("floors failed", path, e); }
+  return { source: "none", floors: [] };
+}
+
+async function metricsOf(path) {
+  try {
+    const m = await Forma.areaMetrics.calculate({ paths: [path] });
+    const g = m?.builtInMetrics?.grossFloorArea;
+    return {
+      gfa: typeof g?.value === "number" ? g.value : null,
+      fns: (g?.functionBreakdown || []).filter(b => typeof b.value === "number" && b.value > 0)
+        .map(b => ({ id: b.functionId, name: b.functionName, color: b.functionColor, value: b.value }))
+    };
+  } catch { return { gfa: null, fns: [] }; }
+}
+
+async function nameOf(path, i) {
+  try { const { element } = await Forma.elements.getByPath({ path }); return element?.name || `Building ${i + 1}`; }
+  catch { return `Building ${i + 1}`; }
+}
+
+// ---------- run ----------
+async function run(paths) {
+  const north = parseFloat($("north").value) || 0;
+  const tol = parseFloat($("tol").value) || 5;
+  if (!paths.length) { $("status").textContent = "No buildings found."; data = []; render(); return; }
+  $("status").textContent = `Calculating ${paths.length} building(s)...`;
+  const out = [];
+  for (let i = 0; i < paths.length; i++) {
+    const path = paths[i];
+    try {
+      const tri = await Forma.geometry.getTriangles({ path });
+      const fac = tri && tri.length >= 9 ? analyseTriangles(tri, north, tol) : null;
+      const [name, met, fl] = await Promise.all([nameOf(path, i), metricsOf(path), floorsOf(path)]);
+      if (!fac && met.gfa == null && !fl.floors.length) continue;
+      out.push({ path, name, ...(fac || {}), ...met, ...fl });
+    } catch (e) { console.warn("Failed for", path, e); }
+  }
+  data = out;
+  render();
+  $("status").textContent = `${out.length} building(s). ${new Date().toLocaleTimeString()}`;
+}
+
+// function name/colour lookup from area metrics
+function fnInfo() {
+  const m = {};
+  for (const b of data) for (const fn of b.fns || []) m[fn.id] = { name: fn.name, color: fn.color };
+  return id => m[id] || { name: id === "unassigned" ? "Unassigned" : id, color: "#ccc" };
+}
+
+// ---------- render ----------
+function table(head, rows, totalRow) {
+  const h = `<tr>${head.map(c => `<th>${c}</th>`).join("")}</tr>`;
+  const b = rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
+  const t = totalRow ? `<tr class="total">${totalRow.map(c => `<td>${c}</td>`).join("")}</tr>` : "";
+  return `<table>${h}${b}${t}</table>`;
+}
+const sw = c => `<span class="sw" style="background:${esc(c)}"></span>`;
+
+function render() {
+  $("note").textContent = NOTES[tab];
+  $("facadeOpts").style.display = tab === "facade" ? "flex" : "none";
+  if (!data.length) { $("out").innerHTML = ""; csvRows = []; return; }
+  const s = k => data.reduce((a, r) => a + (r[k] || 0), 0);
+
+  if (tab === "facade") {
+    const head = ["Building", "Facade", "N", "E", "S", "W", "Roof", "GFA", "F/GFA"];
+    const rows = data.map(r => [r.name, r.facade, r.N, r.E, r.S, r.W, r.roof, r.gfa, r.gfa ? r.facade / r.gfa : null]);
+    const gfa = data.every(r => r.gfa == null) ? null : s("gfa");
+    const tot = ["Total", s("facade"), s("N"), s("E"), s("S"), s("W"), s("roof"), gfa, gfa ? s("facade") / gfa : null];
+    csvRows = [head, ...rows, tot];
+    const fmt = r => r.map((v, i) => i === 0 ? esc(v) : i === 8 ? (v == null ? "–" : v.toFixed(2)) : f(v));
+    $("out").innerHTML = table(head, rows.map(fmt), fmt(tot));
+  }
+
+  if (tab === "func") {
+    // site totals by function
+    const site = {};
+    for (const b of data) for (const fn of b.fns) {
+      site[fn.id] ??= { name: fn.name, color: fn.color, value: 0 };
+      site[fn.id].value += fn.value;
+    }
+    const gfa = s("gfa");
+    const list = Object.entries(site).map(([id, x]) => ({ id, ...x })).sort((a, b) => b.value - a.value);
+    let html = `<h2>Site</h2>` + table(["Function", "GFA", "Share"],
+      list.map(x => [sw(x.color) + esc(x.name), f(x.value), pct(x.value, gfa)]),
+      ["Total", f(gfa), ""]);
+    csvRows = [["Building", "Function", "GFA m2", "Share"]];
+    list.forEach(x => csvRows.push(["Site", x.name, x.value, gfa ? x.value / gfa : null]));
+    // per building
+    html += `<h2>By building</h2>`;
+    const head = ["Building", ...list.map(x => sw(x.color) + esc(x.name)), "Total"];
+    const rows = data.map(b => {
+      const byId = Object.fromEntries(b.fns.map(fn => [fn.id, fn.value]));
+      b.fns.forEach(fn => csvRows.push([b.name, fn.name, fn.value, b.gfa ? fn.value / b.gfa : null]));
+      return [esc(b.name), ...list.map(x => f(byId[x.id] || 0)), f(b.gfa)];
+    });
+    html += table(head, rows, ["Total", ...list.map(x => f(x.value)), f(gfa)]);
+    if (!list.length) html += `<p>No functions found. Assign functions to buildings or units in Forma.</p>`;
+    $("out").innerHTML = html;
+  }
+
+  if (tab === "floors") {
+    const info = fnInfo();
+    let html = "";
+    csvRows = [["Building", "Floor", "Elevation m", "Function", "Area m2"]];
+    for (const b of data) {
+      html += `<h2>${esc(b.name)} <span class="src">(${b.source})</span></h2>`;
+      if (!b.floors.length) { html += `<p>No floor data. Imported model or plain mass.</p>`; continue; }
+      const fnIds = [...new Set(b.floors.flatMap(fl => fl.byFn ? Object.keys(fl.byFn) : []))];
+      const head = ["Floor", "Elev.", ...fnIds.map(id => sw(info(id).color) + esc(info(id).name)), "Total"];
+      const rows = b.floors.map(fl => {
+        if (fl.byFn) fnIds.forEach(id => fl.byFn[id] && csvRows.push([b.name, fl.no, fl.elevation, info(id).name, fl.byFn[id]]));
+        else csvRows.push([b.name, fl.no, fl.elevation, "", fl.total]);
+        return [fl.no, fl.elevation.toFixed(1), ...fnIds.map(id => f(fl.byFn?.[id] || 0)), f(fl.total)];
+      });
+      const tot = ["Total", "", ...fnIds.map(id => f(b.floors.reduce((a, fl) => a + (fl.byFn?.[id] || 0), 0))),
+        f(b.floors.reduce((a, fl) => a + fl.total, 0))];
+      html += table(head, rows, tot);
+    }
+    $("out").innerHTML = html;
+  }
+}
+
+// ---------- UI ----------
+async function allBuildings() { return Forma.geometry.getPathsByCategory({ category: "building" }); }
+
+$("btnAll").onclick = async () => run(await allBuildings());
+$("btnSel").onclick = async () => {
+  const sel = await Forma.selection.getSelection();
+  const bld = new Set(await allBuildings());
+  run(sel.filter(p => bld.has(p)));
+};
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  tab = b.dataset.tab; render();
+});
+$("btnCsv").onclick = async () => {
+  const cell = v => typeof v === "number" ? v.toFixed(2).replace(".", ",") : (v ?? "");
+  await navigator.clipboard.writeText(csvRows.map(r => r.map(cell).join(";")).join("\n"));
+  $("status").textContent = "CSV copied (semicolon, decimal comma).";
+};
+let unsub = null;
+$("live").onchange = async e => {
+  if (e.target.checked) {
+    const s = await Forma.selection.subscribe(async ({ paths }) => {
+      const bld = new Set(await allBuildings());
+      run(paths.filter(p => bld.has(p)));
+    });
+    unsub = s.unsubscribe;
+  } else if (unsub) { unsub(); unsub = null; }
+};
+
+render();
+$("status").textContent = `Connected to project ${Forma.getProjectId()}.`;
+</script>
+</body>
+</html>
