@@ -2,55 +2,225 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PUPA Building metrics (test)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PUPA Forma</title>
 <style>
-  body { font: 12px/1.4 system-ui, sans-serif; margin: 10px; color: #222; }
-  h1 { font-size: 14px; margin: 0 0 8px; }
-  h2 { font-size: 12px; margin: 14px 0 4px; }
-  .bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
-  button { font: inherit; padding: 4px 8px; cursor: pointer; }
-  .tabs button.on { background: #222; color: #fff; }
-  label { display: flex; gap: 4px; align-items: center; }
-  input[type=number] { width: 44px; font: inherit; }
-  table { border-collapse: collapse; width: 100%; margin-bottom: 6px; }
-  th, td { padding: 3px 4px; border-bottom: 1px solid #ddd; text-align: right; white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
-  tr.total td { font-weight: 600; border-top: 2px solid #222; }
-  .sw { display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: middle; border: 1px solid #0003; }
-  #status { color: #666; margin: 6px 0; min-height: 16px; }
-  .note { color: #888; font-size: 11px; margin-top: 8px; }
-  .src { color: #888; font-weight: 400; }
+  :root {
+    --bg: #f2f2f7; --card: #ffffff; --label: #1c1c1e; --secondary: #8e8e93; --sep: #e5e5ea;
+    --accent: #007aff; --green: #34c759; --fill: #e9e9eb; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 12px 24px; background: var(--bg); color: var(--label);
+    font: 13px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  h1 { font-size: 17px; font-weight: 600; margin: 2px 4px 10px; display: flex; align-items: center; gap: 6px; }
+  .tag { font-size: 11px; font-weight: 600; color: #fff; background: #ff9500; border-radius: 4px; padding: 1px 5px; }
+
+  /* segmented control */
+  .seg { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; gap: 2px; margin: 0 0 12px; }
+  .seg button { flex: 1; border: 0; background: transparent; font: inherit; font-weight: 500; color: var(--label);
+    padding: 5px 8px; border-radius: 7px; cursor: pointer; }
+  .seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); font-weight: 600; }
+  .seg.small { margin: 6px 0; }
+  .seg.small button { padding: 3px 6px; font-size: 12px; }
+
+  /* grouped inset lists */
+  .section { margin: 0 0 14px; }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--secondary); margin: 0 12px 5px; }
+  .section-head .count { text-transform: none; letter-spacing: 0; }
+  .card { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px;
+    padding: 6px 12px; position: relative; }
+  .row + .row::before { content: ""; position: absolute; top: 0; left: 12px; right: 0; height: .5px; background: var(--sep); }
+  .row .lbl { flex: 1; }
+  .row .sub { color: var(--secondary); font-size: 12px; }
+  .row.dim { opacity: .38; pointer-events: none; }
+  .foot { font-size: 11px; color: var(--secondary); margin: 5px 12px 0; }
+
+  /* switch */
+  .switch { position: relative; width: 42px; height: 25px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switch span { position: absolute; inset: 0; background: var(--fill); border-radius: 25px; transition: background .2s; cursor: pointer; }
+  .switch span::after { content: ""; position: absolute; width: 21px; height: 21px; left: 2px; top: 2px; background: #fff;
+    border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .2s; }
+  .switch input:checked + span { background: var(--green); }
+  .switch input:checked + span::after { transform: translateX(17px); }
+
+  /* colour well */
+  input[type=color] { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border: 0; padding: 0;
+    border-radius: 50%; cursor: pointer; background: none; flex: none; }
+  input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type=color]::-webkit-color-swatch { border: .5px solid rgba(0,0,0,.15); border-radius: 50%; }
+  input[type=color]::-moz-color-swatch { border: .5px solid rgba(0,0,0,.15); border-radius: 50%; }
+
+  /* slider */
+  .slider { display: flex; align-items: center; gap: 8px; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 120px; height: 4px; border-radius: 2px;
+    background: var(--fill); outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); cursor: pointer; }
+  .val { min-width: 48px; text-align: right; color: var(--secondary); font-variant-numeric: tabular-nums; }
+
+  /* stepper */
+  .stepper { display: flex; align-items: center; background: var(--fill); border-radius: 8px; overflow: hidden; }
+  .stepper button { border: 0; background: transparent; font: inherit; font-size: 16px; width: 30px; height: 26px; cursor: pointer; color: var(--label); }
+  .stepper button:active { background: #d1d1d6; }
+  .stepper span { min-width: 28px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .num { width: 54px; font: inherit; border: 0; background: var(--fill); border-radius: 7px; padding: 4px 6px; text-align: right; }
+
+  /* palettes */
+  .palettes { display: flex; gap: 6px; }
+  .pal { border: 0; padding: 3px; border-radius: 8px; background: transparent; cursor: pointer; display: grid; grid-template-columns: repeat(2, 9px); gap: 2px; }
+  .pal i { width: 9px; height: 9px; border-radius: 3px; display: block; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.1); }
+  .pal.on { box-shadow: 0 0 0 2px var(--accent); }
+  /* disclosure */
+  .disclosure { cursor: pointer; user-select: none; }
+  .chev { color: #c7c7cc; font-size: 18px; transition: transform .2s; display: inline-block; }
+  .chev.open { transform: rotate(90deg); }
+  .fnbody { background: #fafafc; }
+  .fnbody .row { padding-left: 28px; min-height: 36px; }
+  .fnbody .row + .row::before { left: 28px; }
+  .fnitem { display: flex; align-items: center; gap: 10px; }
+  /* buttons */
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+  .btn { border: 0; font: inherit; font-weight: 500; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    background: rgba(0,122,255,.12); color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn:active { opacity: .7; }
+  select { font: inherit; border: 0; background: var(--fill); border-radius: 7px; padding: 4px 6px; }
+
+  #status { font-size: 12px; color: var(--secondary); margin: 0 4px 10px; min-height: 16px; }
+
+  /* metrics tables */
+  .tablecard { background: var(--card); border-radius: var(--radius); overflow-x: auto; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; text-align: right; white-space: nowrap; }
+  th { font-size: 11px; font-weight: 500; color: var(--secondary); border-bottom: .5px solid var(--sep); }
+  td { border-bottom: .5px solid var(--sep); }
+  th:first-child, td:first-child { text-align: left; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  tr.total td { font-weight: 600; border-bottom: 0; }
+  .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  h2 { font-size: 13px; font-weight: 600; margin: 12px 4px 5px; }
+  .src { color: var(--secondary); font-weight: 400; }
+  .hidden { display: none !important; }
+  .off { opacity: .38; pointer-events: none; }
+  .slider input[type=range] { width: 100px; }
 </style>
 </head>
 <body>
-<h1>Building metrics (test)</h1>
+<h1>PUPA Forma <span class="tag hidden" id="devTag">DEV</span></h1>
 
-<div class="bar">
-  <button id="btnAll">All buildings</button>
-  <button id="btnSel">Selected</button>
-  <label><input type="checkbox" id="live"> Live on selection</label>
-  <button id="btnCsv">Copy CSV (this tab)</button>
+<div class="seg" id="mainSeg">
+  <button data-page="graphics" class="on">Graphics</button>
+  <button data-page="metrics">Metrics</button>
 </div>
-<div class="bar tabs">
-  <button data-tab="facade" class="on">Facades</button>
-  <button data-tab="func">Functions</button>
-  <button data-tab="floors">Floors</button>
-  <button data-tab="height">Height</button>
-</div>
-<div class="bar" id="heightOpts" style="display:none">
-  <label>Highlight above floor <input type="number" id="hFloor" value="5" step="1" min="0"></label>
-  <label>Colour <input type="color" id="hColor" value="#e4572e"></label>
-  <label title="Used only for buildings without floor data">Fallback floor height <input type="number" id="hFallback" value="3" step="0.1" min="1">m</label>
-  <button id="btnClear">Clear highlight</button>
-</div>
-<div class="bar" id="facadeOpts">
-  <label>North offset <input type="number" id="north" value="0" step="1">°</label>
-  <label>Wall tolerance <input type="number" id="tol" value="5" step="1" min="0" max="45">°</label>
+<div id="status">Connecting…</div>
+
+<!-- ================= GRAPHICS ================= -->
+<div id="page-graphics">
+  <div class="section">
+    <div class="card">
+      <div class="row"><span class="lbl"><b>Custom graphics</b> <div class="sub">Off = Forma's own style. Your settings are kept.</div></span>
+        <label class="switch"><input type="checkbox" id="g_on"><span></span></label></div>
+    </div>
+  </div>
+  <div id="cards"></div>
+
+  <div class="section" id="tolSection">
+    <div class="section-head"><span>Outline detection</span></div>
+    <div class="card">
+      <div class="row"><span class="lbl">Join faces with gaps up to <div class="sub">Small gaps and steps between parts are ignored</div></span>
+        <span><input type="number" class="num" id="tol_gap" min="0" step="0.05"> m</span></div>
+      <div class="row"><span class="lbl">Treat as one plane up to <div class="sub">Faces at a smaller angle count as flat</div></span>
+        <span><input type="number" class="num" id="tol_angle" min="0.1" step="0.5"> °</span></div>
+    </div>
+  </div>
+
+  <div class="section" id="aboveSection">
+    <div class="section-head"><span>Floors above</span></div>
+    <div class="card">
+      <div class="row"><span class="lbl">Highlight floors above</span>
+        <label class="switch"><input type="checkbox" id="ab_on"><span></span></label></div>
+      <div class="row ab-dep"><span class="lbl">Above floor</span>
+        <div class="stepper"><button id="ab_minus">−</button><span id="ab_floor">5</span><button id="ab_plus">+</button></div></div>
+      <div class="row ab-dep"><span class="lbl">Colour</span><input type="color" id="ab_col" value="#007aff"></div>
+      <div class="row ab-dep"><span class="lbl">Include base buildings</span>
+        <label class="switch"><input type="checkbox" id="ab_base"><span></span></label></div>
+      <div class="row ab-dep"><span class="lbl">Floor height without floor data <div class="sub">Used for base buildings and plain masses</div></span>
+        <input type="number" class="num" id="ab_fh" value="3" step="0.1" min="1"> m</div>
+    </div>
+    <div class="foot" id="ab_foot">Option buildings use their own floor heights from Forma.</div>
+  </div>
+
+  <div class="section" id="distSection">
+    <div class="section-head"><span>Distance between buildings</span><span class="count" id="ds_count"></span></div>
+    <div class="card">
+      <div class="row"><span class="lbl">Highlight close buildings</span>
+        <label class="switch"><input type="checkbox" id="ds_on"><span></span></label></div>
+      <div class="row ds-dep"><span class="lbl">Not closer than <div class="sub">Closer pairs count as joined and are skipped</div></span>
+        <span><input type="number" class="num" id="ds_from" min="0" step="0.5"> m</span></div>
+      <div class="row ds-dep"><span class="lbl">Not further than</span>
+        <span><input type="number" class="num" id="ds_to" min="0" step="0.5"> m</span></div>
+      <div class="row ds-dep"><span class="lbl">Gradient <div class="sub">Closer facades get the stronger colour</div></span>
+        <label class="switch"><input type="checkbox" id="ds_grad"><span></span></label></div>
+      <div class="row ds-dep"><span class="lbl" id="ds_colLbl">Colour</span><input type="color" id="ds_col"></div>
+      <div class="row ds-dep ds-grad"><span class="lbl">Colour at the far limit</span><input type="color" id="ds_farCol"></div>
+      <div class="row ds-dep"><span class="lbl">Distance on facades <div class="sub">One number in the centre of each group</div></span>
+        <label class="switch"><input type="checkbox" id="ds_labels"><span></span></label></div>
+      <div class="row ds-dep ds-lab"><span class="lbl">Text colour</span><input type="color" id="ds_labelCol"></div>
+      <div class="row ds-dep ds-lab"><span class="lbl">Text height</span><span><input type="number" class="num" id="ds_labelSize" min="0.3" step="0.1"> m</span></div>
+      <div class="row ds-dep"><span class="lbl">Include base buildings <div class="sub">Also check option buildings against context</div></span>
+        <label class="switch"><input type="checkbox" id="ds_base"><span></span></label></div>
+      <div id="ds_sum" class="ds-dep hidden">
+        <div class="row"><span class="lbl">Facade in range</span><span class="val" id="ds_sFacade"></span></div>
+        <div class="row"><span class="lbl">Floors affected</span><span class="val" id="ds_sFloors"></span></div>
+        <div class="row"><span class="lbl">Units affected</span><span class="val" id="ds_sUnits"></span></div>
+        <div class="row"><span class="lbl">Unit facade in range</span><span class="val" id="ds_sUnitFacade"></span></div>
+        <div class="row"><span class="lbl"></span><button class="btn" id="ds_csv">Copy CSV</button></div>
+      </div>
+      <div class="row ds-dep disclosure" id="ds_head"><span class="lbl">Details <div class="sub" id="ds_sub">–</div></span><span class="chev" id="ds_chev">›</span></div>
+      <div class="fnbody hidden" id="ds_list"></div>
+    </div>
+    <div class="foot">Checked floor by floor: from every metre of each option building facade, straight out to the first wall of another building at the same height. Distances are grouped in 1 m steps; each group shows its shortest distance in its centre, if the number fits. Units need floors split into units in Forma. Vegetation is never counted.</div>
+  </div>
+
+  <div class="btns">
+    <button class="btn" id="btnRefresh">Refresh geometry</button>
+    <button class="btn" id="btnReset">Reset to Forma style</button>
+  </div>
+  <div class="foot">View only: nothing is saved to the proposal. Closing the panel restores Forma's own style. While a layer is set to Custom or switched off, its buildings can't be clicked in the scene.</div>
 </div>
 
-<div id="status">Ready.</div>
-<div id="out"></div>
-<p class="note" id="note"></p>
+<!-- ================= METRICS ================= -->
+<div id="page-metrics" class="hidden">
+  <div class="section">
+    <div class="card">
+      <div class="row"><span class="lbl">Buildings</span>
+        <select id="scope"><option value="option">Option</option><option value="base">Base</option><option value="all">All</option></select></div>
+      <div class="row"><span class="lbl">Update when selection changes</span>
+        <label class="switch"><input type="checkbox" id="live"><span></span></label></div>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn primary" id="btnAll">Calculate all</button>
+    <button class="btn" id="btnSel">Calculate selected</button>
+    <button class="btn" id="btnCsv">Copy CSV</button>
+  </div>
+  <div class="seg small" id="subSeg">
+    <button data-tab="facade" class="on">Facades</button>
+    <button data-tab="func">Functions</button>
+    <button data-tab="floors">Floors</button>
+  </div>
+  <div class="section" id="facadeOpts">
+    <div class="card">
+      <div class="row"><span class="lbl">North offset</span><span><input type="number" class="num" id="north" value="0" step="1"> °</span></div>
+      <div class="row"><span class="lbl">Wall tolerance</span><span><input type="number" class="num" id="tol" value="5" step="1" min="0" max="45"> °</span></div>
+    </div>
+  </div>
+  <div id="out"></div>
+  <div class="foot" id="note"></div>
+</div>
 
 <script type="module">
 import { Forma } from "https://esm.sh/forma-embedded-view-sdk/auto";
@@ -59,18 +229,12 @@ const $ = id => document.getElementById(id);
 const f = v => v == null ? "–" : Math.round(v).toLocaleString("lt-LT");
 const pct = (a, b) => b ? (100 * a / b).toFixed(1) + "%" : "–";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const status = t => { $("status").textContent = t; };
+const triCache = new Map();   // path -> triangles
 
-let tab = "facade";
-let data = [];          // one entry per building
-let csvRows = [];       // rows for the current tab, for CSV
-
-const NOTES = {
-  facade: "m². Facade = triangles within the wall tolerance of vertical. N 315–45°, E 45–135°, S 135–225°, W 225–315°. Assumes project +Y = north (use North offset). Walls between touching buildings are counted.",
-  func: "m² GFA by function, from Forma Area metrics (same numbers as Forma's own panel).",
-  floors: "m² per floor. Source per building: 'units' = floor plans with units and functions; 'floors' = floor polygons only (no function per floor). Elevation is relative to the building base.",
-  height: "Colours everything above the chosen floor (e.g. 5 = floors 6 and up). Cut height comes from each building's floor data; buildings without floor data use the fallback floor height. Highlight is view-only, nothing is saved to the proposal."
-};
-
+// =====================================================================
+// helpers: geometry, floors, metrics
+// =====================================================================
 // ---------- geometry helpers ----------
 function analyseTriangles(tri, northOffsetDeg, tolDeg) {
   const sinTol = Math.sin(tolDeg * Math.PI / 180);
@@ -100,8 +264,8 @@ function ringArea(pts) {
   }
   return Math.abs(s) / 2;
 }
-const multiRingArea = rings => rings.length ? ringArea(rings[0]) - rings.slice(1).reduce((a, r) => a + ringArea(r), 0) : 0;
 
+const multiRingArea = rings => rings.length ? ringArea(rings[0]) - rings.slice(1).reduce((a, r) => a + ringArea(r), 0) : 0;
 // graphBuilding: levels with spaces, units with function -> area per level per function
 function floorsFromGraph(gb) {
   const unitFn = {};
@@ -206,86 +370,1196 @@ function clipAbove(tri, cut, out) {
   }
 }
 
-function cutHeightOf(b, n, fallback) {
-  if (b.floors && b.floors.length) {
-    if (b.floors.length <= n) return { cut: null, method: b.source, floors: b.floors.length };
-    return { cut: b.floors[n].elevation, method: b.source, floors: b.floors.length };
+// ---------- view: faces only ----------
+// build meshes with flat normals and one colour; split into chunks to keep messages small
+function toChunks(pos, nor, hex, maxVerts = 600000, alpha = 255) {
+  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const chunks = [];
+  for (let s = 0; s < pos.length; s += maxVerts * 3) {
+    const position = new Float32Array(pos.slice(s, s + maxVerts * 3));
+    const normal = new Float32Array(nor.slice(s, s + maxVerts * 3));
+    const color = new Uint8Array((position.length / 3) * 4);
+    for (let i = 0; i < color.length; i += 4) { color[i] = rgb[0]; color[i+1] = rgb[1]; color[i+2] = rgb[2]; color[i+3] = alpha; }
+    chunks.push({ position, normal, color });
   }
-  return { cut: n * fallback, method: "fallback", floors: null };
+  return chunks;
 }
 
-async function highlight() {
-  await Forma.render.cleanup();
-  const n = Math.max(0, parseInt($("hFloor").value, 10) || 0);
-  const fallback = parseFloat($("hFallback").value) || 3;
-  const hex = $("hColor").value;
-  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+function faceGeometry(triArrays) {
+  const pos = [], nor = [];
+  for (const tri of triArrays) {
+    for (let i = 0; i + 8 < tri.length; i += 9) {
+      const ax = tri[i+3]-tri[i], ay = tri[i+4]-tri[i+1], az = tri[i+5]-tri[i+2];
+      const bx = tri[i+6]-tri[i], by = tri[i+7]-tri[i+1], bz = tri[i+8]-tri[i+2];
+      let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+      const len = Math.hypot(nx, ny, nz);
+      if (len === 0) continue;
+      nx /= len; ny /= len; nz /= len;
+      for (let k = 0; k < 9; k++) pos.push(tri[i + k]);
+      nor.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    }
+  }
+  return { pos, nor };
+}
+
+// geometry edges only: keep an edge when the faces on its two sides are not in the same plane
+// (corners, roof edges, base). Seams between faces in the same plane are dropped, also where the
+// triangles do not share the same vertices (T-junctions).
+function featureEdges(tri, angleDeg = 20) {
+  const q = v => Math.round(v * 1000);
+  const key = (a, b) => a < b ? a + "|" + b : b + "|" + a;
+  const cos = Math.cos(angleDeg * Math.PI / 180);
+  const faces = [];          // { n, d }
+  const edges = new Map();   // key -> { p, r, f: [face indices] }
+  for (let i = 0; i + 8 < tri.length; i += 9) {
+    const ax = tri[i+3]-tri[i], ay = tri[i+4]-tri[i+1], az = tri[i+5]-tri[i+2];
+    const bx = tri[i+6]-tri[i], by = tri[i+7]-tri[i+1], bz = tri[i+8]-tri[i+2];
+    let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+    const len = Math.hypot(nx, ny, nz);
+    if (len < 1e-9) continue;
+    const n = [nx / len, ny / len, nz / len];
+    const fi = faces.length;
+    faces.push({ n, d: n[0]*tri[i] + n[1]*tri[i+1] + n[2]*tri[i+2] });
+    const v = [0, 1, 2].map(k => [tri[i+3*k], tri[i+3*k+1], tri[i+3*k+2]]);
+    const id = v.map(p => p.map(q).join(","));
+    for (let k = 0; k < 3; k++) {
+      const a = id[k], b = id[(k + 1) % 3];
+      if (a === b) continue;
+      const kk = key(a, b);
+      let e = edges.get(kk);
+      if (!e) edges.set(kk, e = { p: v[k], r: v[(k + 1) % 3], f: [] });
+      e.f.push(fi);
+    }
+  }
+  const coplanar = (f1, f2) => {
+    const A = faces[f1], B = faces[f2];
+    return A.n[0]*B.n[0] + A.n[1]*B.n[1] + A.n[2]*B.n[2] >= cos;
+  };
+  // grid of edges, to find the neighbour of an edge that is not shared vertex-to-vertex
+  const CELL = 2, grid = new Map();
+  const cellKey = (x, y, z) => Math.floor(x / CELL) + "," + Math.floor(y / CELL) + "," + Math.floor(z / CELL);
+  const all = [...edges.values()];
+  for (const e of all) {
+    const L = Math.hypot(e.r[0]-e.p[0], e.r[1]-e.p[1], e.r[2]-e.p[2]);
+    const steps = Math.max(1, Math.ceil(L / CELL));
+    const seen = new Set();
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const k = cellKey(e.p[0] + t*(e.r[0]-e.p[0]), e.p[1] + t*(e.r[1]-e.p[1]), e.p[2] + t*(e.r[2]-e.p[2]));
+      if (seen.has(k)) continue;
+      seen.add(k);
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push(e);
+    }
+  }
+  const onSegment = (m, e) => {
+    const d = [e.r[0]-e.p[0], e.r[1]-e.p[1], e.r[2]-e.p[2]];
+    const L2 = d[0]*d[0] + d[1]*d[1] + d[2]*d[2];
+    if (L2 === 0) return false;
+    const t = ((m[0]-e.p[0])*d[0] + (m[1]-e.p[1])*d[1] + (m[2]-e.p[2])*d[2]) / L2;
+    if (t <= 0 || t >= 1) return false;
+    const c = [e.p[0] + t*d[0] - m[0], e.p[1] + t*d[1] - m[1], e.p[2] + t*d[2] - m[2]];
+    return c[0]*c[0] + c[1]*c[1] + c[2]*c[2] < 1e-6;
+  };
+  // outline = geometry edges only; lines = outline + seams between separate faces in the same plane
+  // (floor lines, panel joints). Diagonals that only split a flat face into triangles are never drawn.
+  const outline = [], lines = [];
+  for (const e of all) {
+    let feature = false, seam = false;
+    if (e.f.length === 1) {
+      // only one face on this edge: look for a face in the same plane touching it from the other side
+      const m = [(e.p[0]+e.r[0])/2, (e.p[1]+e.r[1])/2, (e.p[2]+e.r[2])/2];
+      const cands = grid.get(cellKey(...m)) || [];
+      const covered = cands.some(o => o !== e && onSegment(m, o) && o.f.some(f => coplanar(f, e.f[0])));
+      feature = !covered; seam = covered;
+    } else {
+      let samePlane = false;
+      for (let a = 0; a < e.f.length && !samePlane; a++)
+        for (let b = a + 1; b < e.f.length; b++) if (coplanar(e.f[a], e.f[b])) { samePlane = true; break; }
+      feature = !samePlane;
+      // a seam between floors: faces in the same plane plus a hidden slab meeting the edge at an angle
+      // (coincident slabs facing opposite ways do not count, so no lines are drawn across floors)
+      let crossing = false;
+      if (samePlane && e.f.length > 2)
+        for (let a = 0; a < e.f.length && !crossing; a++)
+          for (let b = a + 1; b < e.f.length; b++) {
+            const A = faces[e.f[a]].n, B = faces[e.f[b]].n;
+            if (Math.abs(A[0]*B[0] + A[1]*B[1] + A[2]*B[2]) < cos) { crossing = true; break; }
+          }
+      seam = crossing;
+    }
+    if (feature) { outline.push([e.p, e.r]); lines.push([e.p, e.r]); }
+    else if (seam) lines.push([e.p, e.r]);
+  }
+  return { outline, lines };
+}
+
+async function trianglesFor(paths) {
+  const out = [];
+  for (const path of paths) {
+    if (!triCache.has(path)) {
+      try { const t = await Forma.geometry.getTriangles({ path }); triCache.set(path, t && t.length >= 9 ? t : null); }
+      catch (e) { console.warn("triangles failed", path, e); triCache.set(path, null); }
+    }
+    const t = triCache.get(path);
+    if (t) out.push(t);
+  }
+  return out;
+}
+
+// option buildings sit directly under the proposal root ("root/<id>"); base buildings sit inside a base layer ("root/<layer>/<id>")
+async function buildingGroups() {
+  const all = await Forma.geometry.getPathsByCategory({ category: "building" });
+  const set = new Set(all);
+  const option = [], base = [];
+  for (const p of all) {
+    const parts = p.split("/");
+    if (parts.length <= 2) option.push(p);
+    else if (set.has(parts.slice(0, 2).join("/"))) continue;   // child of an option building, already covered
+    else base.push(p);
+  }
+  // drop children of other listed buildings so nothing is drawn twice
+  const top = list => list.filter(p => !list.some(o => o !== p && p.startsWith(o + "/")));
+  return { option: top(option), base: top(base) };
+}
+
+// Outline = real geometry edges of the whole layer, robust to messy models:
+// 1. parts of faces hidden inside the model (two faces back to back within `gap`, e.g. walls between units,
+//    slabs between floors) draw no edges
+// 2. a face edge is kept only where no other face in the same plane continues within `gap` metres beyond it
+//    ("same plane" = angle within `angleDeg` and offset within `gap`)
+// 3. edges are checked in short pieces, so a partly covered edge keeps only its open part
+function outlineEdges(triArrays, gap = 0.2, angleDeg = 3) {
+  const cosA = Math.cos(angleDeg * Math.PI / 180);
+  const T = [];   // { a, b, c, n, d }
+  for (const tri of triArrays) {
+    for (let i = 0; i + 8 < tri.length; i += 9) {
+      const a = [tri[i], tri[i+1], tri[i+2]], b = [tri[i+3], tri[i+4], tri[i+5]], c = [tri[i+6], tri[i+7], tri[i+8]];
+      const u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], v = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
+      let n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+      const len = Math.hypot(...n);
+      if (len < 1e-6) continue;
+      n = n.map(x => x / len);
+      T.push({ a, b, c, n, d: n[0]*a[0] + n[1]*a[1] + n[2]*a[2] });
+    }
+  }
+  // spatial grid over triangle bounding boxes
+  const CELL = 4, grid = new Map();
+  const ck = (x, y, z) => x + "," + y + "," + z;
+  T.forEach((t, idx) => {
+    const lo = [0, 1, 2].map(k => Math.floor((Math.min(t.a[k], t.b[k], t.c[k]) - gap) / CELL));
+    const hi = [0, 1, 2].map(k => Math.floor((Math.max(t.a[k], t.b[k], t.c[k]) + gap) / CELL));
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
+      const k = ck(x, y, z);
+      let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(idx);
+    }
+  });
+  const near = p => grid.get(ck(Math.floor(p[0] / CELL), Math.floor(p[1] / CELL), Math.floor(p[2] / CELL))) || [];
+  // is point p on triangle t (within planeTol of its plane, inside its outline with a small margin)?
+  const onTri = (p, t, planeTol) => {
+    if (Math.abs(t.n[0]*p[0] + t.n[1]*p[1] + t.n[2]*p[2] - t.d) > planeTol) return false;
+    const v0 = [t.c[0]-t.a[0], t.c[1]-t.a[1], t.c[2]-t.a[2]], v1 = [t.b[0]-t.a[0], t.b[1]-t.a[1], t.b[2]-t.a[2]];
+    const v2 = [p[0]-t.a[0], p[1]-t.a[1], p[2]-t.a[2]];
+    const d00 = v0[0]*v0[0]+v0[1]*v0[1]+v0[2]*v0[2], d01 = v0[0]*v1[0]+v0[1]*v1[1]+v0[2]*v1[2];
+    const d02 = v0[0]*v2[0]+v0[1]*v2[1]+v0[2]*v2[2], d11 = v1[0]*v1[0]+v1[1]*v1[1]+v1[2]*v1[2];
+    const d12 = v1[0]*v2[0]+v1[1]*v2[1]+v1[2]*v2[2];
+    const den = d00 * d11 - d01 * d01;
+    if (den === 0) return false;
+    const s = (d11 * d02 - d01 * d12) / den, r = (d00 * d12 - d01 * d02) / den, e = 1e-3;
+    return s >= -e && r >= -e && s + r <= 1 + e;
+  };
+  // 2. open edges
+  const probes = [0.03, gap / 2, gap].filter((x, i, arr) => x > 0 && arr.indexOf(x) === i);
+  const covered = (t, p) => {
+    for (const j of near(p)) {
+      const o = T[j];
+      if (o === t) continue;
+      if (t.n[0]*o.n[0] + t.n[1]*o.n[1] + t.n[2]*o.n[2] < cosA) continue;
+      if (onTri(p, o, gap)) return true;
+    }
+    return false;
+  };
+  // a point on face t is hidden when another face lies on it facing the opposite way
+  const hidden = (t, p) => {
+    for (const j of near(p)) {
+      const o = T[j];
+      if (o === t) continue;
+      if (t.n[0]*o.n[0] + t.n[1]*o.n[1] + t.n[2]*o.n[2] > -cosA) continue;
+      if (onTri(p, o, gap)) return true;
+    }
+    return false;
+  };
+  const out = [], seen = new Set();
+  const qk = p => p.map(x => Math.round(x * 20)).join(",");   // 5 cm keys to drop duplicates
+  for (const t of T) {
+    const V = [t.a, t.b, t.c];
+    for (let k = 0; k < 3; k++) {
+      const a = V[k], b = V[(k + 1) % 3], c = V[(k + 2) % 3];
+      const dir = [b[0]-a[0], b[1]-a[1], b[2]-a[2]];
+      const L = Math.hypot(...dir);
+      if (L < 0.01) continue;
+      // in-plane direction pointing out of the triangle across this edge
+      let p = [dir[1]*t.n[2]-dir[2]*t.n[1], dir[2]*t.n[0]-dir[0]*t.n[2], dir[0]*t.n[1]-dir[1]*t.n[0]];
+      const pl = Math.hypot(...p); p = p.map(x => x / pl);
+      if (p[0]*(c[0]-a[0]) + p[1]*(c[1]-a[1]) + p[2]*(c[2]-a[2]) > 0) p = p.map(x => -x);
+      const pieces = Math.max(1, Math.ceil(L / 1.5));
+      let runStart = null;
+      const flushRun = (endT) => {
+        if (runStart === null) return;
+        const s = a.map((x, i) => x + dir[i] * runStart), e = a.map((x, i) => x + dir[i] * endT);
+        const key = [qk(s), qk(e)].sort().join("|");
+        if (!seen.has(key)) { seen.add(key); out.push([s, e]); }
+        runStart = null;
+      };
+      for (let i = 0; i < pieces; i++) {
+        const tm = (i + 0.5) / pieces;
+        const m = a.map((x, j) => x + dir[j] * tm);
+        const inside = m.map((x, j) => x - p[j] * 0.03);
+        const open = !hidden(t, inside) && !probes.some(s => covered(t, m.map((x, j) => x + p[j] * s)));
+        if (open && runStart === null) runStart = i / pieces;
+        if (!open) flushRun(i / pieces);
+      }
+      flushRun(1);
+    }
+  }
+  return out;
+}
+
+
+// =====================================================================
+// GRAPHICS
+// =====================================================================
+const DEFAULTS = {
+  all:  { visible: true, palette: "pastel", seed: 0, mode: "original", faces: true, faceCol: "#f2f2f7", lines: true, linesCol: "#8e8e93", linesW: 0.05, outline: true, outlineCol: "#1c1c1e", outlineW: 0.15 },
+  opt:  { visible: true, palette: "pastel", seed: 0, mode: "original", fnOn: false, fnOpen: false, fnItems: {}, faces: true, faceCol: "#ffffff", lines: true, linesCol: "#8e8e93", linesW: 0.05, outline: true, outlineCol: "#1c1c1e", outlineW: 0.15 },
+  base: { visible: true, palette: "pastel", seed: 0, mode: "original", fnOn: false, fnOpen: false, fnItems: {}, faces: true, faceCol: "#e5e5ea", lines: false, linesCol: "#aeaeb2", linesW: 0.05, outline: true, outlineCol: "#8e8e93", outlineW: 0.1 },
+  veg:  { visible: true, palette: "pastel", seed: 0, mode: "original", faces: true, faceCol: "#a8c69a", opacity: 1, lines: false, linesCol: "#7a9a6e", linesW: 0.05, outline: false, outlineCol: "#5b7f4f", outlineW: 0.05 },
+};
+const LAYERS = [
+  { key: "all",  title: "Overall",          foot: "Changes here are copied to Option and Base buildings." },
+  { key: "opt",  title: "Option buildings", foot: "Buildings drawn in this proposal." },
+  { key: "base", title: "Base buildings",   foot: "Context buildings in base layers." },
+  { key: "veg",  title: "Vegetation",       foot: "" },
+];
+let state = {
+  on: true,
+  g: JSON.parse(JSON.stringify(DEFAULTS)),
+  above: { on: false, floor: 5, col: "#007aff", base: false, fh: 3 },
+  tol: { gap: 0.2, angle: 3 },
+  dist: { on: false, from: 2, to: 8, col: "#ff3b30", grad: true, farCol: "#ffcc00", labels: true, labelCol: "#1c1c1e", labelSize: 1.2, base: false, open: false },
+  page: "graphics", tab: "facade", scope: "option",
+};
+
+const sw = (id) => `<label class="switch"><input type="checkbox" id="${id}"><span></span></label>`;
+const fnSection = key => `
+      <div class="row ${key}-v disclosure" id="${key}_fnHead"><span class="lbl">Colour by function <div class="sub" id="${key}_fnSub">Off</div></span>
+        <span class="chev" id="${key}_fnChev">›</span></div>
+      <div class="fnbody ${key}-v hidden" id="${key}_fnBody">
+        <div class="row"><span class="lbl">Override colours <div class="sub">Paints units of the chosen functions on top</div></span>${sw(key + "_fnOn")}</div>
+        <div id="${key}_fnList"></div>
+      </div>`;
+// soft palettes: neighbours differ, but nothing shouts
+const PALETTES = {
+  pastel:  { name: "Pastel",       cols: ["#ffd6d6", "#fff1c4", "#c8f0d4", "#c6e7f5", "#ddd0ee", "#ffd9e8", "#d3e6ff", "#ffe2c2"] },
+  warm:    { name: "Warm",         cols: ["#ffe5d9", "#ffd3da", "#f7c6ce", "#ffdcb8", "#fff3c4", "#f6dfcd", "#fdd4b0", "#f5e8e3"] },
+  cool:    { name: "Cool",         cols: ["#d6f2f8", "#c4ebf3", "#d3e6ff", "#c3dcff", "#ddd0ee", "#dbe5e0", "#c9e8dc", "#d6daf0"] },
+  neutral: { name: "Soft neutral", cols: ["#f2f2f7", "#e7e7ec", "#ede6db", "#e3e8e4", "#e8e1ef", "#f0e6e4", "#e1e8ee", "#ebebe0"] },
+  earth:   { name: "Earth",        cols: ["#eef1d4", "#dde4c4", "#fdf9e3", "#f8ebd2", "#ecdcc8", "#e3eacb", "#d9e2c2", "#f2ece0"] },
+};
+const hashStr = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
+const lineRows = (key, k, title, sub) => `
+      <div class="row ${key}-cr"><span class="lbl">${title} <div class="sub">${sub}</div></span>${sw(key + "_" + k)}</div>
+      <div class="row ${key}-cr ${key}-${k}"><span class="lbl">Colour</span><input type="color" id="${key}_${k}Col"></div>
+      <div class="row ${key}-cr ${key}-${k}"><span class="lbl">Width</span>
+        <div class="slider"><input type="range" id="${key}_${k}Range" min="0.05" max="1" step="0.05">
+        <input type="number" class="num" id="${key}_${k}W" min="0.01" step="0.01"> m</div></div>`;
+function cardHtml({ key, title, foot }) {
+  return `
+  <div class="section">
+    <div class="section-head"><span>${title}</span><span class="count" id="${key}_count"></span></div>
+    <div class="card">
+      <div class="row"><span class="lbl"><b>Visible</b></span>${sw(key + "_visible")}</div>
+      <div class="row ${key}-v"><span class="lbl">Style</span>
+        <div class="seg small" id="${key}_mode" style="margin:0;width:215px">
+          <button data-mode="original">Forma</button><button data-mode="custom">Custom</button><button data-mode="random">Random</button>
+        </div></div>
+      <div class="row ${key}-r"><span class="lbl">Palette <div class="sub" id="${key}_palName"></div></span>
+        <div class="palettes" id="${key}_pal">${Object.entries(PALETTES).map(([id, p]) =>
+          `<button class="pal" data-pal="${id}" title="${p.name}">${p.cols.slice(0, 4).map(c => `<i style="background:${c}"></i>`).join("")}</button>`).join("")}</div></div>
+      <div class="row ${key}-r"><span class="lbl">Colours per building <div class="sub">Each building keeps its colour until you shuffle</div></span>
+        <button class="btn" id="${key}_shuffle">Shuffle</button></div>
+      <div class="row ${key}-c"><span class="lbl">Faces <div class="sub">Off = lines only</div></span>${sw(key + "_faces")}</div>
+      <div class="row ${key}-c ${key}-faces"><span class="lbl">Face colour</span><input type="color" id="${key}_faceCol"></div>
+      ${key === "veg" ? `<div class="row ${key}-c ${key}-faces"><span class="lbl">Opacity <div class="sub">Lower = more see-through</div></span>
+        <div class="slider"><input type="range" id="veg_opacity" min="0.1" max="1" step="0.05"><span class="val" id="veg_opacityVal"></span></div></div>` : ""}
+      ${key === "opt" || key === "base" ? fnSection(key) : ""}
+      ${lineRows(key, "lines", "All lines", "Every edge, incl. floor lines. No triangle diagonals")}
+      ${lineRows(key, "outline", "Outline", "Outer geometry edges only, drawn on top")}
+    </div>
+    ${foot ? `<div class="foot">${foot}</div>` : ""}
+  </div>`;
+}
+$("cards").innerHTML = LAYERS.map(cardHtml).join("");
+
+// write state into the controls
+function syncCard(key) {
+  const s = state.g[key];
+  document.querySelectorAll(`#${key}_mode button`).forEach(b => b.classList.toggle("on", b.dataset.mode === s.mode));
+  $(key + "_faces").checked = s.faces;
+  $(key + "_faceCol").value = s.faceCol;
+  for (const k of ["lines", "outline"]) {
+    $(`${key}_${k}`).checked = s[k];
+    $(`${key}_${k}Col`).value = s[k + "Col"];
+    $(`${key}_${k}Range`).value = s[k + "W"];
+    $(`${key}_${k}W`).value = s[k + "W"];
+  }
+  if (key === "veg") { $("veg_opacity").value = s.opacity; $("veg_opacityVal").textContent = Math.round(s.opacity * 100) + " %"; }
+  $(key + "_visible").checked = s.visible;
+  if (s.fnItems) syncFn(key);
+  const custom = s.mode === "custom", random = s.mode === "random";
+  document.querySelectorAll(`.${key}-c`).forEach(r => r.classList.toggle("hidden", !custom));
+  document.querySelectorAll(`.${key}-r`).forEach(r => r.classList.toggle("hidden", !random));
+  document.querySelectorAll(`.${key}-cr`).forEach(r => r.classList.toggle("hidden", !custom && !random));
+  document.querySelectorAll(`.${key}-v, .${key}-c, .${key}-r, .${key}-cr`).forEach(r => r.classList.toggle("off", !s.visible));
+  document.querySelectorAll(`#${key}_pal .pal`).forEach(b => b.classList.toggle("on", b.dataset.pal === s.palette));
+  $(key + "_palName").textContent = PALETTES[s.palette]?.name || "";
+  document.querySelectorAll(`.${key}-faces`).forEach(r => r.classList.toggle("dim", !s.faces));
+  document.querySelectorAll(`.${key}-lines`).forEach(r => r.classList.toggle("dim", !s.lines));
+  document.querySelectorAll(`.${key}-outline`).forEach(r => r.classList.toggle("dim", !s.outline));
+}
+function syncMaster() {
+  $("g_on").checked = state.on;
+  $("cards").classList.toggle("off", !state.on);
+  $("aboveSection").classList.toggle("off", !state.on);
+  $("tolSection").classList.toggle("off", !state.on);
+  $("distSection").classList.toggle("off", !state.on);
+}
+function syncAbove() {
+  const a = state.above;
+  $("ab_on").checked = a.on; $("ab_floor").textContent = a.floor; $("ab_col").value = a.col;
+  $("ab_base").checked = a.base; $("ab_fh").value = a.fh;
+  document.querySelectorAll(".ab-dep").forEach(r => r.classList.toggle("hidden", !a.on));
+  $("ab_foot").textContent = `Colours floor ${a.floor + 1} and up. Option buildings use their own floor heights from Forma` +
+    (a.base ? `; base buildings use ${a.fh} m per floor.` : ".");
+}
+
+// ---------- scene layers ----------
+const groups = { opt: [], base: [], veg: [] };     // element paths per layer
+const geo = {};                                    // layer -> { faces, edges, lines:{w,pos,nor} }
+const layerState = {};                             // layer -> { hidden:[], meshIds:[] }
+let aboveMeshId = null;
+let groupsLoaded = false;
+
+async function loadGroups() {
+  const { option, base } = await buildingGroups();
+  groups.opt = option; groups.base = base;
+  groups.veg = await Forma.geometry.getPathsByCategory({ category: "vegetation" });
+  $("opt_count").textContent = `${groups.opt.length}`;
+  $("base_count").textContent = `${groups.base.length}`;
+  $("veg_count").textContent = `${groups.veg.length}`;
+  $("all_count").textContent = `${groups.opt.length + groups.base.length}`;
+  groupsLoaded = true;
+}
+
+async function geometryOf(key) {
+  if (!geo[key]) {
+    const tris = await trianglesFor(groups[key]);
+    const { pos, nor } = faceGeometry(tris);
+    const lines = [];
+    for (const t of tris) lines.push(...featureEdges(t).lines);
+    geo[key] = { tris, faces: { pos, nor }, edges: { lines, outline: null }, outlineKey: null, bars: {} };
+  }
+  const g = geo[key];
+  const tolKey = state.tol.gap + "|" + state.tol.angle;
+  if (g.outlineKey !== tolKey && state.g[key].outline) {
+    status(`Finding outline edges (${groups[key].length} elements)…`);
+    await new Promise(r => setTimeout(r, 20));     // let the status show before the heavy step
+    g.edges.outline = outlineEdges(g.tris, state.tol.gap, state.tol.angle);
+    g.outlineKey = tolKey;
+    delete g.bars.outline;
+  }
+  return g;
+}
+
+// each edge becomes a square bar of the given width
+function barsFromEdges(edges, width) {
+  const pos = [], nor = [], h = width / 2;
+  for (const [a, b] of edges) {
+    const d = [b[0]-a[0], b[1]-a[1], b[2]-a[2]];
+    const L = Math.hypot(...d);
+    if (L < 1e-4) continue;
+    const t = d.map(x => x / L);
+    const ref = Math.abs(t[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    let u = [t[1]*ref[2]-t[2]*ref[1], t[2]*ref[0]-t[0]*ref[2], t[0]*ref[1]-t[1]*ref[0]];
+    const ul = Math.hypot(...u); u = u.map(x => x / ul);
+    const w = [t[1]*u[2]-t[2]*u[1], t[2]*u[0]-t[0]*u[2], t[0]*u[1]-t[1]*u[0]];
+    const s0 = a.map((x, i) => x - t[i] * h), s1 = b.map((x, i) => x + t[i] * h);   // extend ends so corners close
+    const corner = (p, su, sw) => p.map((x, i) => x + su * h * u[i] + sw * h * w[i]);
+    for (const [u1, w1, u2, w2] of [[1, 1, -1, 1], [-1, 1, -1, -1], [-1, -1, 1, -1], [1, -1, 1, 1]]) {
+      const p1 = corner(s0, u1, w1), p2 = corner(s0, u2, w2), p3 = corner(s1, u2, w2), p4 = corner(s1, u1, w1);
+      const n = [0, 1, 2].map(i => (u1 + u2) / 2 * u[i] + (w1 + w2) / 2 * w[i]);
+      const nl = Math.hypot(...n) || 1;
+      for (const p of [p1, p2, p3, p1, p3, p4]) { pos.push(...p); nor.push(n[0] / nl, n[1] / nl, n[2] / nl); }
+    }
+  }
+  return { pos, nor };
+}
+
+async function setHidden(key, want) {
+  const ls = layerState[key] ||= { hidden: [], meshIds: [] };
+  const paths = groups[key];
+  if (want && ls.hidden.length !== paths.length) {
+    if (paths.length) await Forma.render.hideElementsBatch({ paths });
+    ls.hidden = paths.slice();
+  } else if (!want && ls.hidden.length) {
+    await Forma.render.unhideElementsBatch({ paths: ls.hidden });
+    ls.hidden = [];
+  }
+}
+
+async function clearMeshes(key) {
+  const ls = layerState[key] ||= { hidden: [], meshIds: [] };
+  for (const id of ls.meshIds) { try { await Forma.render.remove({ id }); } catch {} }
+  ls.meshIds = [];
+}
+
+async function applyLayer(key) {
+  const s = state.g[key];
+  const mode = !state.on ? "original" : !s.visible ? "hidden" : s.mode;
+  await clearMeshes(key);
+  const ls0 = layerState[key];
+  const drawFunctions = async () => {
+    if (!state.on || !s.fnOn || mode === "hidden" || !s.fnItems) return;
+    const enabled = {};
+    for (const [id, it] of Object.entries(s.fnItems)) if (it.on) enabled[id] = it.col;
+    if (!Object.keys(enabled).length) return;
+    const d = await loadFunctions(key);
+    for (const [col, pos] of Object.entries(functionGeometry(d.spaces, enabled))) {
+      const { pos: p, nor } = faceGeometry([pos]);
+      for (const c of toChunks(p, nor, col)) ls0.meshIds.push((await Forma.render.addMesh({ geometryData: c })).id);
+    }
+  };
+  if (mode === "original") { await setHidden(key, false); await drawFunctions(); return; }
+  if (mode === "hidden" || !groups[key].length) { await setHidden(key, mode === "hidden"); return; }
+  const g = await geometryOf(key);
+  const ls = layerState[key];
+  const add = async (pos, nor, col, alpha = 255) => { for (const c of toChunks(pos, nor, col, 600000, alpha)) ls.meshIds.push((await Forma.render.addMesh({ geometryData: c })).id); };
+  if (mode === "random") {
+    // one colour per building, picked from the palette by the building's path, so it stays the same until shuffled
+    const cols = PALETTES[s.palette]?.cols || PALETTES.pastel.cols;
+    const byCol = {};
+    for (const p of groups[key]) {
+      const [tri] = await trianglesFor([p]);
+      if (tri) (byCol[cols[hashStr(p + "#" + s.seed) % cols.length]] ||= []).push(tri);
+    }
+    for (const [col, list] of Object.entries(byCol)) { const fg = faceGeometry(list); await add(fg.pos, fg.nor, col, Math.round(255 * (s.opacity ?? 1))); }
+  } else if (s.faces) await add(g.faces.pos, g.faces.nor, s.faceCol, Math.round(255 * (s.opacity ?? 1)));
+  await drawFunctions();
+  for (const k of ["lines", "outline"]) {          // outline last, so it sits on top of the other lines
+    if (!s[k]) continue;
+    const w = Math.max(0.01, s[k + "W"]);
+    if (!g.edges[k]) continue;
+    if (!g.bars[k] || g.bars[k].w !== w) g.bars[k] = { w, ...barsFromEdges(g.edges[k], w) };
+    await add(g.bars[k].pos, g.bars[k].nor, s[k + "Col"]);
+  }
+  await setHidden(key, true);   // hide originals after the copy is drawn, so nothing flickers
+}
+
+// ---------- colour by function ----------
+// units come from Forma's floor plans (graphBuilding): each space has a polygon, a level height and the unit's function / program
+const PROGRAM_NAMES = { CORE: "Core / staircase", CORRIDOR: "Corridor", LIVING_UNIT: "Living unit", PARKING: "Parking",
+  apartment: "Apartment", office: "Office", store: "Store" };
+const PROGRAM_COLOURS = { CORE: "#ff3b30", CORRIDOR: "#ffcc00", PARKING: "#8e8e93", LIVING_UNIT: "#5ac8fa" };
+const fnData = {};      // layer -> { spaces: [{ item, ring:[[x,y,z]...] (world), top }], items: {id:{name,col}} }
+
+const applyM = (m, p) => [m[0]*p[0] + m[4]*p[1] + m[8]*p[2] + m[12], m[1]*p[0] + m[5]*p[1] + m[9]*p[2] + m[13], m[2]*p[0] + m[6]*p[1] + m[10]*p[2] + m[14]];
+
+async function loadFunctions(key) {
+  if (fnData[key]) return fnData[key];
+  const items = {}, spaces = [], meta = {};
+  // names and colours of functions, as Forma shows them in Area metrics (used only to name what the floor plans contain)
+  try {
+    const m = await Forma.areaMetrics.calculate({ paths: groups[key] });
+    for (const b of m?.builtInMetrics?.grossFloorArea?.functionBreakdown || [])
+      meta[b.functionId] = { name: b.functionName, col: b.functionColor || "#34c759" };
+  } catch {}
+  let done = 0;
+  for (const path of groups[key]) {
+    if (++done % 20 === 0) status(`Reading floor plans ${done}/${groups[key].length}…`);
+    try {
+      const { element, elements } = await Forma.elements.getByPath({ path, recursive: true });
+      const walk = async (el, p, depth) => {
+        if (!el || depth > 6) return;
+        if (el.representations?.graphBuilding) {
+          const gb = (await Forma.elements.representations.graphBuilding({ urn: el.urn }))?.data;
+          if (gb) {
+            const { transform } = await Forma.elements.getWorldTransform({ path: p });
+            collectSpaces(gb, transform, items, spaces, meta, path);
+          }
+        }
+        for (const c of el.children || []) await walk(elements?.[c.urn], p + "/" + c.key, depth + 1);
+      };
+      await walk(element, path, 0);
+    } catch (e) { console.warn("floor plan failed", path, e); }
+  }
+  return fnData[key] = { items, spaces };
+}
+
+const norm = s => String(s).trim().toLowerCase().replace(/[\s_-]+/g, " ");
+const pretty = s => { const x = String(s).replace(/[_-]+/g, " ").trim(); return x.charAt(0).toUpperCase() + x.slice(1); };
+// one list entry per name: the same function from different sources, spellings or buildings is listed once
+function collectSpaces(gb, M, items, spaces, meta, path) {
+  const unitOf = {};
+  const unitId = {};
+  for (const u of gb.units || []) for (const sid of u.spaceIds || []) { unitOf[sid] = u.properties || {}; unitId[sid] = u.id; }
+  let li = 0;
+  let elev = 0;
+  for (const lv of gb.levels || []) {
+    const surf = Object.fromEntries((lv.surfaces || []).map(s => [s.id, s]));
+    for (const sp of lv.spaces || []) {
+      const ring = (sp.outerLoop || []).map(cs => { const s = surf[cs.surfaceId]; return s && lv.points[cs.directionAToB ? s.pointA : s.pointB]; }).filter(Boolean);
+      if (ring.length < 3) continue;
+      const props = unitOf[sp.id] || {};
+      const keys = [];
+      if (props.function) {
+        const m = meta[props.function];
+        const name = m?.name || pretty(props.function);
+        const id = "f:" + norm(name);
+        items[id] ||= { name, col: m?.col || "#34c759" };
+        keys.push(id);
+      }
+      if (props.program) {
+        const name = PROGRAM_NAMES[props.program] || pretty(props.program);
+        const fid = "f:" + norm(name);
+        const id = items[fid] ? fid : "p:" + norm(name);       // same name as a function: use that entry
+        items[id] ||= { name, col: PROGRAM_COLOURS[props.program] || "#af52de" };
+        if (!keys.includes(id)) keys.push(id);
+      }
+      spaces.push({ keys, ring, z0: elev, z1: elev + (lv.height || 3), M, path, unit: unitId[sp.id] || sp.id, level: li,
+        name: (props.function && (meta[props.function]?.name || pretty(props.function))) || (props.program && (PROGRAM_NAMES[props.program] || pretty(props.program))) || "Unit" });
+    }
+    elev += lv.height || 0; li++;
+  }
+}
+
+// ear clipping for a simple polygon (2D), returns index triples
+function triangulate(pts) {
+  const idx = pts.map((_, i) => i), out = [];
+  const area = pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+  if (area < 0) idx.reverse();
+  const cross = (a, b, c) => (b[0]-a[0]) * (c[1]-a[1]) - (b[1]-a[1]) * (c[0]-a[0]);
+  const inside = (p, a, b, c) => cross(a, b, p) >= 0 && cross(b, c, p) >= 0 && cross(c, a, p) >= 0;
+  let guard = 0;
+  while (idx.length > 3 && guard++ < 5000) {
+    let cut = false;
+    for (let i = 0; i < idx.length; i++) {
+      const ia = idx[(i + idx.length - 1) % idx.length], ib = idx[i], ic = idx[(i + 1) % idx.length];
+      const a = pts[ia], b = pts[ib], c = pts[ic];
+      if (cross(a, b, c) <= 0) continue;
+      if (idx.some(j => j !== ia && j !== ib && j !== ic && inside(pts[j], a, b, c))) continue;
+      out.push([ia, ib, ic]); idx.splice(i, 1); cut = true; break;
+    }
+    if (!cut) break;
+  }
+  if (idx.length === 3) out.push(idx.slice());
+  return out;
+}
+
+// walls and roof of each enabled unit, pushed 3 cm outwards so they draw over the building
+function functionGeometry(spaces, enabled) {
+  const byCol = {};
+  const OFF = 0.03;
+  for (const sp of spaces) {
+    const key = (sp.keys || []).find(k => enabled[k]);   // function first, then program
+    if (!key) continue;
+    const pos = (byCol[enabled[key]] ||= []);
+    let ring = sp.ring;
+    const a2 = ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+    if (a2 < 0) ring = ring.slice().reverse();
+    const n = ring.length;
+    for (let i = 0; i < n; i++) {
+      const p = ring[i], q = ring[(i + 1) % n];
+      const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1;
+      const ox = dy / L * OFF, oy = -dx / L * OFF;        // outward for a counter-clockwise ring
+      const w = [[p[0]+ox, p[1]+oy, sp.z0], [q[0]+ox, q[1]+oy, sp.z0], [q[0]+ox, q[1]+oy, sp.z1], [p[0]+ox, p[1]+oy, sp.z1]].map(v => applyM(sp.M, v));
+      for (const v of [w[0], w[1], w[2], w[0], w[2], w[3]]) pos.push(...v);
+    }
+    for (const [i, j, k] of triangulate(ring)) for (const v of [ring[i], ring[j], ring[k]]) pos.push(...applyM(sp.M, [v[0], v[1], sp.z1 + OFF]));
+  }
+  return byCol;
+}
+
+function syncFn(key) {
+  const s = state.g[key];
+  $(key + "_fnChev").classList.toggle("open", !!s.fnOpen);
+  $(key + "_fnBody").classList.toggle("hidden", !s.fnOpen);
+  $(key + "_fnOn").checked = !!s.fnOn;
+  const on = Object.values(s.fnItems).filter(x => x.on).length;
+  $(key + "_fnSub").textContent = s.fnOn ? (on ? `${on} function${on > 1 ? "s" : ""} coloured` : "On, none chosen") : "Off";
+}
+
+function renderFnList(key) {
+  const s = state.g[key], list = $(key + "_fnList");
+  const ids = Object.keys(s.fnItems);
+  if (!fnData[key]) { list.innerHTML = `<div class="row"><span class="sub">Loading floor plans…</span></div>`; return; }
+  if (!ids.length) { list.innerHTML = `<div class="row"><span class="sub">No units with functions found. Split floors into units in Forma first.</span></div>`; return; }
+  list.innerHTML = ids.map(id => `
+    <div class="row ${s.fnOn ? "" : "dim"}"><span class="lbl fnitem">${sw(`${key}_fi_${id.replace(/[^a-z0-9]/gi, "_")}`)}${esc(s.fnItems[id].name)}</span>
+      <input type="color" id="${key}_fc_${id.replace(/[^a-z0-9]/gi, "_")}" value="${esc(s.fnItems[id].col)}"></div>`).join("");
+  for (const id of ids) {
+    const safe = id.replace(/[^a-z0-9]/gi, "_");
+    $(`${key}_fi_${safe}`).checked = !!s.fnItems[id].on;
+    $(`${key}_fi_${safe}`).onchange = e => { s.fnItems[id].on = e.target.checked; syncFn(key); schedule(key); };
+    $(`${key}_fc_${safe}`).oninput = e => { s.fnItems[id].col = e.target.value; schedule(key); };
+  }
+}
+
+async function openFunctions(key) {
+  const s = state.g[key];
+  renderFnList(key);
+  if (!groupsLoaded) await loadGroups();
+  const d = await loadFunctions(key);
+  for (const [id, it] of Object.entries(d.items)) s.fnItems[id] ||= { name: it.name, col: it.col, on: false };
+  for (const id of Object.keys(s.fnItems)) if (!d.items[id]) delete s.fnItems[id];   // gone from the model
+  renderFnList(key); syncFn(key); saveState();
+  status(`${Object.keys(s.fnItems).length} function(s) found in ${LAYERS.find(l => l.key === key).title.toLowerCase()}.`);
+}
+
+// ---------- floors above ----------
+const floorCache = new Map();   // path -> floors
+async function applyAbove() {
+  if (aboveMeshId) { try { await Forma.render.remove({ id: aboveMeshId }); } catch {} aboveMeshId = null; }
+  const a = state.above;
+  if (!a.on || !state.on) return;
+  const jobs = groups.opt.map(p => ({ p, own: true }));
+  if (a.base) for (const p of groups.base) jobs.push({ p, own: false });
   const pos = [];
-  for (const b of data) {
-    const h = cutHeightOf(b, n, fallback);
-    b.hl = { ...h, hit: false };
-    if (h.cut == null || !b.tri) continue;
+  let hits = 0;
+  for (const { p, own } of jobs) {
+    const [tri] = await trianglesFor([p]);
+    if (!tri) continue;
+    let cut = a.floor * a.fh;
+    if (own) {
+      if (!floorCache.has(p)) floorCache.set(p, (await floorsOf(p)).floors);
+      const fl = floorCache.get(p);
+      if (fl.length) { if (fl.length <= a.floor) continue; cut = fl[a.floor].elevation; }
+    }
     let base = Infinity, top = -Infinity;
-    for (let i = 2; i < b.tri.length; i += 3) { base = Math.min(base, b.tri[i]); top = Math.max(top, b.tri[i]); }
-    b.hl.height = top - base;
-    if (top - base <= h.cut + 0.01) continue;
+    for (let i = 2; i < tri.length; i += 3) { base = Math.min(base, tri[i]); top = Math.max(top, tri[i]); }
+    if (top - base <= cut + 0.01) continue;
     const before = pos.length;
-    clipAbove(b.tri, base + h.cut, pos);
-    b.hl.hit = pos.length > before;
+    clipAbove(tri, base + cut, pos);
+    if (pos.length > before) hits++;
   }
   if (pos.length) {
-    const position = new Float32Array(pos);
-    const color = new Uint8Array((position.length / 3) * 4);
-    for (let i = 0; i < color.length; i += 4) { color[i] = rgb[0]; color[i+1] = rgb[1]; color[i+2] = rgb[2]; color[i+3] = 255; }
-    await Forma.render.addMesh({ geometryData: { position, color } });
+    const { pos: p2, nor } = faceGeometry([new Float32Array(pos)]);
+    const [c] = toChunks(p2, nor, a.col, Infinity);
+    aboveMeshId = (await Forma.render.addMesh({ geometryData: c })).id;
   }
-  const hits = data.filter(b => b.hl?.hit).length;
-  $("status").textContent = `${hits} of ${data.length} building(s) above floor ${n}.`;
+  status(`${hits} building(s) above floor ${a.floor}.`);
 }
 
-// ---------- run ----------
+// ---------- distance between buildings ----------
+function segDist(a, b, c, d) {
+  // closest points between segments ab and cd in plan: returns [dist, p, q]
+  const cross = (o, p, q) => (p[0]-o[0]) * (q[1]-o[1]) - (p[1]-o[1]) * (q[0]-o[0]);
+  const d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d);
+  if (((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0))) return [0, a, a];
+  const ps = (p, s0, s1) => {
+    const vx = s1[0]-s0[0], vy = s1[1]-s0[1], L2 = vx*vx + vy*vy;
+    const t = L2 ? Math.max(0, Math.min(1, ((p[0]-s0[0])*vx + (p[1]-s0[1])*vy) / L2)) : 0;
+    const q = [s0[0] + t*vx, s0[1] + t*vy];
+    return [Math.hypot(p[0]-q[0], p[1]-q[1]), p, q];
+  };
+  return [ps(a, c, d), ps(b, c, d), ps(c, a, b), ps(d, a, b)].reduce((m, r) => r[0] < m[0] ? r : m);
+}
+
+// facades of a building in plan: one entry per wall (plan segment, outward normal, height range)
+const wallCache = new Map();
+async function wallsOf(path) {
+  if (wallCache.has(path)) return wallCache.get(path);
+  const [tri] = await trianglesFor([path]);
+  const walls = new Map();
+  let zmin = Infinity, zmax = -Infinity;
+  if (tri) for (let i = 0; i + 8 < tri.length; i += 9) {
+    const P = [0, 1, 2].map(k => [tri[i+3*k], tri[i+3*k+1], tri[i+3*k+2]]);
+    for (const p of P) { zmin = Math.min(zmin, p[2]); zmax = Math.max(zmax, p[2]); }
+    const ax = P[1][0]-P[0][0], ay = P[1][1]-P[0][1], az = P[1][2]-P[0][2];
+    const bx = P[2][0]-P[0][0], by = P[2][1]-P[0][1], bz = P[2][2]-P[0][2];
+    const nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx, nl = Math.hypot(nx, ny, nz);
+    if (nl === 0 || Math.abs(nz / nl) > 0.2) continue;
+    let s = null, bd = -1;
+    for (let x = 0; x < 3; x++) for (let y = x + 1; y < 3; y++) {
+      const d = Math.hypot(P[x][0]-P[y][0], P[x][1]-P[y][1]);
+      if (d > bd) { bd = d; s = [[P[x][0], P[x][1]], [P[y][0], P[y][1]]]; }
+    }
+    if (bd < 0.2) continue;
+    const hl = Math.hypot(nx, ny), n = [nx / hl, ny / hl];
+    const z0 = Math.min(P[0][2], P[1][2], P[2][2]), z1 = Math.max(P[0][2], P[1][2], P[2][2]);
+    // the two triangles of one wall share plan line and heights; walls of different floors stay apart
+    const key = s.map(p => p.map(v => Math.round(v * 10)).join(",")).sort().join("|") + "|" + Math.round(n[0] * 10) + "," + Math.round(n[1] * 10);
+    let list = walls.get(key);
+    if (!list) walls.set(key, list = []);
+    const w = list.find(x => x.z0 < z1 - 0.05 && z0 < x.z1 - 0.05);
+    if (w) { w.z0 = Math.min(w.z0, z0); w.z1 = Math.max(w.z1, z1); }
+    else list.push({ s, n, z0, z1 });
+  }
+  const all = [...walls.values()].flat();
+  let box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const w of all) for (const p of w.s) box = [Math.min(box[0], p[0]), Math.min(box[1], p[1]), Math.max(box[2], p[0]), Math.max(box[3], p[1])];
+  const res = all.length ? { walls: all, box, zmin, zmax } : null;
+  wallCache.set(path, res);
+  return res;
+}
+
+// floor bands of a building, absolute heights: from Forma's floor data, else every `fh` metres
+async function bandsOf(path, W, fh) {
+  if (!floorCache.has(path)) floorCache.set(path, (await floorsOf(path)).floors);
+  const fl = floorCache.get(path);
+  const bands = [];
+  if (fl.length) {
+    for (let i = 0; i < fl.length; i++) {
+      const za = W.zmin + fl[i].elevation;
+      const zb = i + 1 < fl.length ? W.zmin + fl[i + 1].elevation : (fl[i].height ? za + fl[i].height : W.zmax);
+      if (zb - za > 0.3) bands.push([za, Math.min(zb, W.zmax)]);
+    }
+  } else for (let z = W.zmin; z < W.zmax - 0.3; z += fh) bands.push([z, Math.min(z + fh, W.zmax)]);
+  return bands;
+}
+
+// simple stroke font for distance labels (x 0..1, y 0..2)
+const GLYPHS = {
+  "0": [[[0,0],[1,0],[1,2],[0,2],[0,0]]], "1": [[[0.5,0],[0.5,2],[0.2,1.7]]], "2": [[[0,2],[1,2],[1,1],[0,1],[0,0],[1,0]]],
+  "3": [[[0,2],[1,2],[1,0],[0,0]],[[0.2,1],[1,1]]], "4": [[[0,2],[0,1],[1,1]],[[1,2],[1,0]]], "5": [[[1,2],[0,2],[0,1],[1,1],[1,0],[0,0]]],
+  "6": [[[1,2],[0,2],[0,0],[1,0],[1,1],[0,1]]], "7": [[[0,2],[1,2],[0.4,0]]], "8": [[[0,0],[1,0],[1,2],[0,2],[0,0]],[[0,1],[1,1]]],
+  "9": [[[0,0],[1,0],[1,2],[0,2],[0,1],[1,1]]], ".": [[[0.4,0],[0.6,0],[0.6,0.2],[0.4,0.2],[0.4,0]]],
+  "m": [[[0,0],[0,1.2],[0.5,1.2],[0.5,0]],[[0.5,1.2],[1,1.2],[1,0]]],
+};
+// text standing on the facade at point c (plan) height z, facing out along n
+function textEdges(text, c, z, n, size) {
+  const right = [-n[1], n[0]];                 // reads left to right when you look at the facade from outside
+  const sc = size / 2, adv = sc * 1.45;
+  const width = text.length * adv - sc * 0.45;
+  const edges = [];
+  [...text].forEach((ch, i) => {
+    for (const line of GLYPHS[ch] || []) for (let k = 0; k + 1 < line.length; k++) {
+      const P = [line[k], line[k + 1]].map(([x, y]) => {
+        const u = -width / 2 + i * adv + x * sc;
+        return [c[0] + right[0] * u + n[0] * 0.15, c[1] + right[1] * u + n[1] * 0.15, z + y * sc];
+      });
+      edges.push(P);
+    }
+  });
+  return edges;
+}
+
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function colouredMesh(pos, rgbs) {           // rgbs: one [r,g,b] per vertex
+  const { pos: p, nor } = faceGeometry([new Float32Array(pos)]);
+  const color = new Uint8Array((p.length / 3) * 4);
+  for (let v = 0; v < p.length / 3; v++) { const c = rgbs[v]; color[v*4] = c[0]; color[v*4+1] = c[1]; color[v*4+2] = c[2]; color[v*4+3] = 255; }
+  return { position: new Float32Array(p), normal: new Float32Array(nor), color };
+}
+
+let distMeshIds = [], distRes = null;
+async function applyDist() {
+  for (const id of distMeshIds) { try { await Forma.render.remove({ id }); } catch {} }
+  distMeshIds = []; distRes = null;
+  const D = state.dist;
+  if (!D.on || !state.on) { renderDistList(); return; }
+  const from = Math.min(D.from, D.to), to = Math.max(D.from, D.to);
+  const opt = groups.opt, all = D.base ? [...groups.opt, ...groups.base] : groups.opt;
+  status(`Checking facades floor by floor (${opt.length} buildings)…`);
+  const W = new Map();
+  for (const p of all) W.set(p, await wallsOf(p));
+  const near = hexRgb(D.col), far = hexRgb(D.grad ? D.farCol : D.col);
+  const colourAt = d => { const k = to > from ? Math.min(1, Math.max(0, (d - from) / (to - from))) : 0; return near.map((c, i) => Math.round(c + (far[i] - c) * k)); };
+  const pos = [], cols = [], labels = [], placed = [], strips = [];
+  const floorStats = new Map();    // "path|floor" -> { path, floor, total, hit, dmin }
+  const STRIP = 1, BAND = 1;
+  const textW = (txt, size) => txt.length * size / 2 * 1.45 - size / 2 * 0.45;
+  const fits = (c, z, n, wTxt, hTxt) => {
+    const right = [-n[1], n[0]];
+    for (const p of placed) {
+      if (n[0] * p.n[0] + n[1] * p.n[1] < 0.9) continue;
+      if (Math.abs((c[0] - p.c[0]) * n[0] + (c[1] - p.c[1]) * n[1]) > 1) continue;
+      const du = Math.abs((c[0] - p.c[0]) * right[0] + (c[1] - p.c[1]) * right[1]);
+      if (du < (wTxt + p.w) / 2 + 0.3 && Math.abs(z - p.z) < (hTxt + p.h) / 2 + 0.2) return false;
+    }
+    return true;
+  };
+  // first wall hit by a straight line out of the facade, at height band [za, zb]
+  const rayHit = (c, n, list, za, zb, skip) => {
+    let best = Infinity, who = null;
+    for (const [b, walls] of list) for (const o of walls) {
+      if (o === skip || Math.min(zb, o.z1) - Math.max(za, o.z0) < 0.3) continue;   // nothing at this height
+      const [A, B] = o.s, ex = B[0] - A[0], ey = B[1] - A[1];
+      const den = n[0] * ey - n[1] * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const wx = A[0] - c[0], wy = A[1] - c[1];
+      const t = (wx * ey - wy * ex) / den, u = (wx * n[1] - wy * n[0]) / den;
+      if (t > 0.01 && u >= -1e-6 && u <= 1 + 1e-6 && t < best) { best = t; who = b; }
+    }
+    return [best, who];
+  };
+  const paint = (n, s0, s1, za, zb, d) => {
+    const off = [n[0] * 0.06, n[1] * 0.06];
+    const q = [[s0[0]+off[0], s0[1]+off[1], za], [s1[0]+off[0], s1[1]+off[1], za], [s1[0]+off[0], s1[1]+off[1], zb], [s0[0]+off[0], s0[1]+off[1], zb]];
+    const c = colourAt(d);
+    for (const v of [q[0], q[1], q[2], q[0], q[2], q[3]]) { pos.push(...v); cols.push(c); }
+  };
+  for (const a of opt) {
+    const A = W.get(a); if (!A) continue;
+    const bands = await bandsOf(a, A, state.above.fh || 3);
+    const othersList = all.filter(b => {
+      if (b === a) return false;
+      const B = W.get(b); if (!B) return false;
+      const gx = Math.max(0, A.box[0] - B.box[2], B.box[0] - A.box[2]), gy = Math.max(0, A.box[1] - B.box[3], B.box[1] - A.box[3]);
+      return Math.hypot(gx, gy) <= to;
+    }).map(b => [b, W.get(b).walls]);
+    const own = [[a, A.walls]];
+    for (const w of A.walls) {
+      const [p0, p1] = w.s, L = Math.hypot(p1[0]-p0[0], p1[1]-p0[1]);
+      const nStrips = Math.max(1, Math.round(L / STRIP));
+      const at = t => [p0[0] + (p1[0]-p0[0]) * t, p0[1] + (p1[1]-p0[1]) * t];
+      bands.forEach(([ba, bb], fi) => {
+        const za = Math.max(ba, w.z0), zb = Math.min(bb, w.z1);
+        if (zb - za < 0.3) return;
+        // walls inside the building (another part of the same building right behind) are not facades
+        const mid = at(0.5);
+        if (rayHit(mid, w.n, own, za, zb, w)[0] < 0.5) return;
+        const fk = a + "|" + fi;
+        const st = floorStats.get(fk) || floorStats.set(fk, { path: a, floor: fi + 1, total: 0, hit: 0, dmin: Infinity }).get(fk);
+        st.total += L * (zb - za);
+        if (!othersList.length) return;
+        const ds = [];
+        for (let i = 0; i < nStrips; i++) {
+          const [d] = rayHit(at((i + 0.5) / nStrips), w.n, othersList, za, zb);
+          ds.push(d >= from && d <= to ? { i, d } : null);
+        }
+        let g = null;
+        const close = () => {
+          if (!g) return;
+          const s0 = at(g.i0 / nStrips), s1 = at(g.i1 / nStrips), len = (g.i1 - g.i0) / nStrips * L;
+          paint(w.n, s0, s1, za, zb, g.dmin);
+          strips.push({ path: a, floor: fi, s0, s1, za, zb, n: w.n, d: g.dmin, len });
+          st.hit += len * (zb - za); st.dmin = Math.min(st.dmin, g.dmin);
+          if (D.labels) {
+            const txt = g.dmin.toFixed(1) + "m", wTxt = textW(txt, D.labelSize), hTxt = D.labelSize;
+            const c = at((g.i0 + g.i1) / 2 / nStrips), zc = (za + zb) / 2;
+            if (len >= wTxt + 0.6 && zb - za >= hTxt + 0.4 && fits(c, zc, w.n, wTxt, hTxt)) {
+              labels.push(...textEdges(txt, c, zc - hTxt / 2, w.n, D.labelSize));
+              placed.push({ c, z: zc, n: w.n, w: wTxt, h: hTxt });
+            }
+          }
+          g = null;
+        };
+        for (const s of ds) {
+          if (!s) { close(); continue; }
+          const band = Math.floor(s.d / BAND);
+          if (g && band === g.band) { g.i1 = s.i + 1; g.dmin = Math.min(g.dmin, s.d); }
+          else { close(); g = { i0: s.i, i1: s.i + 1, band, dmin: s.d }; }
+        }
+        close();
+      });
+    }
+  }
+  for (let s = 0; s < pos.length; s += 1800000) {
+    const m = colouredMesh(pos.slice(s, s + 1800000), cols.slice(s / 3, s / 3 + 600000));
+    distMeshIds.push((await Forma.render.addMesh({ geometryData: m })).id);
+  }
+  if (labels.length) {
+    const bars = barsFromEdges(labels, Math.max(0.04, D.labelSize * 0.1));
+    for (const c of toChunks(bars.pos, bars.nor, D.labelCol)) distMeshIds.push((await Forma.render.addMesh({ geometryData: c })).id);
+  }
+  const units = await unitStats(strips);
+  const floors = [...floorStats.values()];
+  distRes = {
+    floors, units,
+    total: floors.reduce((s, f) => s + f.total, 0), hit: floors.reduce((s, f) => s + f.hit, 0),
+    floorsHit: floors.filter(f => f.hit > 0).length,
+  };
+  renderDistList();
+  status(distRes.hit ? `${Math.round(distRes.hit)} m² of facade between ${from} and ${to} m.` : `No facades between ${from} and ${to} m.`);
+}
+
+// facade of each unit, and how much of it is highlighted
+async function unitStats(strips) {
+  let d;
+  try { d = await loadFunctions("opt"); } catch { return null; }
+  if (!d.spaces.length) return null;
+  const units = new Map();    // path|unit -> stats
+  const byBuildingLevel = new Map();
+  for (const sp of d.spaces) {
+    const ring = sp.ring.map(p => applyM(sp.M, [p[0], p[1], sp.z0]));
+    const z0 = applyM(sp.M, [sp.ring[0][0], sp.ring[0][1], sp.z0])[2], z1 = applyM(sp.M, [sp.ring[0][0], sp.ring[0][1], sp.z1])[2];
+    const area2 = ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+    const r = area2 < 0 ? ring.slice().reverse() : ring;          // counter-clockwise
+    const rec = { sp, ring: r, z0, z1 };
+    const k = sp.path + "|" + sp.level;
+    (byBuildingLevel.get(k) || byBuildingLevel.set(k, []).get(k)).push(rec);
+  }
+  const inside = (p, ring) => {
+    let c = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++)
+      if ((ring[i][1] > p[1]) !== (ring[j][1] > p[1]) && p[0] < (ring[j][0] - ring[i][0]) * (p[1] - ring[i][1]) / (ring[j][1] - ring[i][1]) + ring[i][0]) c = !c;
+    return c;
+  };
+  const stripsBy = new Map();
+  for (const s of strips) { const k = s.path; (stripsBy.get(k) || stripsBy.set(k, []).get(k)).push(s); }
+  for (const [k, recs] of byBuildingLevel) {
+    for (const rec of recs) {
+      const { sp, ring, z0, z1 } = rec, h = z1 - z0;
+      const uk = sp.path + "|" + sp.unit;
+      const u = units.get(uk) || units.set(uk, { path: sp.path, unit: sp.unit, name: sp.name, floors: new Set(), facade: 0, hit: 0, dmin: Infinity }).get(uk);
+      u.floors.add(sp.level + 1);
+      for (let i = 0; i < ring.length; i++) {
+        const p = ring[i], q = ring[(i + 1) % ring.length];
+        const ex = q[0] - p[0], ey = q[1] - p[1], L = Math.hypot(ex, ey);
+        if (L < 0.1) continue;
+        const o = [ey / L, -ex / L];                                // outward for a counter-clockwise ring
+        const m = [(p[0] + q[0]) / 2 + o[0] * 0.3, (p[1] + q[1]) / 2 + o[1] * 0.3];
+        if (recs.some(r2 => r2 !== rec && inside(m, r2.ring))) continue;   // shared with a neighbouring unit
+        u.facade += L * h;
+        for (const s of stripsBy.get(sp.path) || []) {
+          if (s.n[0] * o[0] + s.n[1] * o[1] < 0.9) continue;
+          const zo = Math.min(z1, s.zb) - Math.max(z0, s.za);
+          if (zo < 0.3) continue;
+          // the strip must lie on this edge: close to its line
+          const dist = pt => Math.abs((pt[0] - p[0]) * o[0] + (pt[1] - p[1]) * o[1]);
+          if (dist(s.s0) > 0.5 || dist(s.s1) > 0.5) continue;
+          const t = pt => ((pt[0] - p[0]) * ex + (pt[1] - p[1]) * ey) / L;
+          const ov = Math.min(L, Math.max(t(s.s0), t(s.s1))) - Math.max(0, Math.min(t(s.s0), t(s.s1)));
+          if (ov > 0) { u.hit += ov * zo; u.dmin = Math.min(u.dmin, s.d); }
+        }
+      }
+    }
+  }
+  const list = [...units.values()];
+  return { list, total: list.length, hitList: list.filter(u => u.hit > 0.01).sort((a, b) => a.dmin - b.dmin),
+           facade: list.reduce((s, u) => s + u.facade, 0), hit: list.reduce((s, u) => s + u.hit, 0) };
+}
+
+async function renderDistList() {
+  const D = state.dist, R = distRes;
+  const f0 = v => Math.round(v).toLocaleString("lt-LT");
+  const p0 = (a, b) => b ? Math.round(100 * a / b) + " %" : "–";
+  $("ds_count").textContent = D.on && state.on && R ? (R.units ? `${R.units.hitList.length} units` : `${R.floorsHit} floors`) : "";
+  const show = D.on && state.on && R;
+  $("ds_sum").classList.toggle("hidden", !show);
+  if (show) {
+    $("ds_sFacade").textContent = `${f0(R.hit)} m² of ${f0(R.total)} m² (${p0(R.hit, R.total)})`;
+    $("ds_sFloors").textContent = `${R.floorsHit} of ${R.floors.length}`;
+    $("ds_sUnits").textContent = R.units ? `${R.units.hitList.length} of ${R.units.total}` : "No units in the model";
+    $("ds_sUnitFacade").textContent = R.units ? `${f0(R.units.hit)} m² of ${f0(R.units.facade)} m² (${p0(R.units.hit, R.units.facade)})` : "–";
+  }
+  $("ds_sub").textContent = !show ? "–" : R.units ? `${R.units.hitList.length} units, closest first` : `${R.floorsHit} floors`;
+  $("ds_chev").classList.toggle("open", !!D.open);
+  $("ds_list").classList.toggle("hidden", !D.open || !show);
+  if (!D.open || !show) return;
+  const names = {};
+  const nm = async p => names[p] ||= await nameOf(p, 0).catch(() => p);
+  let html = "";
+  if (R.units) {
+    for (const u of R.units.hitList.slice(0, 100)) {
+      const fl = [...u.floors].sort((a, b) => a - b);
+      html += `<div class="row"><span class="lbl">${esc(await nm(u.path))} · fl. ${fl.length > 1 ? fl[0] + "–" + fl[fl.length - 1] : fl[0]} · ${esc(u.name)}
+        <div class="sub">${f0(u.hit)} m² of ${f0(u.facade)} m² facade (${p0(u.hit, u.facade)})</div></span><span class="val">${u.dmin.toFixed(1)} m</span></div>`;
+    }
+    if (R.units.hitList.length > 100) html += `<div class="row"><span class="sub">+ ${R.units.hitList.length - 100} more (Copy CSV for all)</span></div>`;
+  } else {
+    for (const f of R.floors.filter(f => f.hit > 0).sort((a, b) => a.dmin - b.dmin).slice(0, 100))
+      html += `<div class="row"><span class="lbl">${esc(await nm(f.path))} · floor ${f.floor}<div class="sub">${f0(f.hit)} m² of ${f0(f.total)} m² facade (${p0(f.hit, f.total)})</div></span><span class="val">${f.dmin.toFixed(1)} m</span></div>`;
+  }
+  $("ds_list").innerHTML = html || `<div class="row"><span class="sub">Nothing in range.</span></div>`;
+}
+
+async function distCsv() {
+  const R = distRes; if (!R) return;
+  const cell = v => typeof v === "number" ? v.toFixed(2).replace(".", ",") : String(v ?? "");
+  const rows = [];
+  if (R.units) {
+    rows.push(["Building", "Unit", "Function", "Floors", "Facade m2", "Highlighted m2", "Share", "Closest m"]);
+    for (const u of R.units.list) rows.push([await nameOf(u.path, 0).catch(() => u.path), u.unit, u.name, [...u.floors].sort((a, b) => a - b).join(" "), u.facade, u.hit, u.facade ? u.hit / u.facade : 0, u.hit ? u.dmin : ""]);
+  } else {
+    rows.push(["Building", "Floor", "Facade m2", "Highlighted m2", "Share", "Closest m"]);
+    for (const f of R.floors) rows.push([await nameOf(f.path, 0).catch(() => f.path), f.floor, f.total, f.hit, f.total ? f.hit / f.total : 0, f.hit ? f.dmin : ""]);
+  }
+  await navigator.clipboard.writeText(rows.map(r => r.map(cell).join(";")).join("\n"));
+  status("Distance results copied (semicolon, decimal comma).");
+}
+
+function syncDist() {
+  const D = state.dist;
+  $("ds_on").checked = D.on; $("ds_from").value = D.from; $("ds_to").value = D.to; $("ds_col").value = D.col;
+  $("ds_base").checked = D.base; $("ds_grad").checked = D.grad; $("ds_farCol").value = D.farCol;
+  $("ds_labels").checked = D.labels; $("ds_labelCol").value = D.labelCol; $("ds_labelSize").value = D.labelSize;
+  $("ds_colLbl").textContent = D.grad ? "Colour at the near limit" : "Colour";
+  document.querySelectorAll(".ds-dep").forEach(r => r.classList.toggle("hidden", !D.on));
+  document.querySelectorAll(".ds-grad").forEach(r => r.classList.toggle("hidden", !D.on || !D.grad));
+  document.querySelectorAll(".ds-lab").forEach(r => r.classList.toggle("hidden", !D.on || !D.labels));
+  if (!D.on) $("ds_list").classList.add("hidden");
+}
+
+// ---------- apply queue (debounced, one at a time) ----------
+let pending = new Set(), timer = null, busy = false;
+function schedule(...keys) {
+  keys.forEach(k => pending.add(k));
+  clearTimeout(timer);
+  timer = setTimeout(flush, 150);
+}
+async function flush() {
+  if (busy) { timer = setTimeout(flush, 150); return; }
+  busy = true;
+  const keys = [...pending]; pending.clear();
+  try {
+    if (!groupsLoaded) await loadGroups();
+    for (const k of keys) {
+      if (k === "above" || k === "dist") continue;
+      status(`Updating ${LAYERS.find(l => l.key === k)?.title.toLowerCase() || k}…`);
+      await applyLayer(k);
+    }
+    if (keys.includes("above")) await applyAbove();
+    else if (!state.above.on) status("Up to date.");
+    else status(status_above());
+    if (keys.includes("dist")) await applyDist();
+  } catch (e) { console.error(e); status("Something went wrong: " + e.message); }
+  busy = false;
+  saveState();
+}
+const status_above = () => `Up to date. Highlighting floors above ${state.above.floor}.`;
+
+// ---------- controls ----------
+function onLayerChange(key, field, value) {
+  const targets = key === "all" ? ["all", "opt", "base"] : [key];
+  for (const t of targets) { state.g[t][field] = value; syncCard(t); }
+  const layers = targets.filter(t => t !== "all");
+  if (!state.on) { saveState(); return; }          // graphics switched off: keep the setting, draw nothing
+  schedule(...layers);
+  if (field === "mode" || field === "faces" || field === "visible") schedule("above");   // keep highlight on top of new copies
+}
+for (const { key } of LAYERS) {
+  document.querySelectorAll(`#${key}_mode button`).forEach(b => b.onclick = () => onLayerChange(key, "mode", b.dataset.mode));
+  $(key + "_visible").onchange = e => onLayerChange(key, "visible", e.target.checked);
+  document.querySelectorAll(`#${key}_pal .pal`).forEach(b => b.onclick = () => onLayerChange(key, "palette", b.dataset.pal));
+  $(key + "_shuffle").onclick = () => onLayerChange(key, "seed", Math.floor(Math.random() * 1e6));
+  $(key + "_faces").onchange = e => onLayerChange(key, "faces", e.target.checked);
+  $(key + "_faceCol").oninput = e => onLayerChange(key, "faceCol", e.target.value);
+  for (const k of ["lines", "outline"]) {
+    $(`${key}_${k}`).onchange = e => onLayerChange(key, k, e.target.checked);
+    $(`${key}_${k}Col`).oninput = e => onLayerChange(key, k + "Col", e.target.value);
+    $(`${key}_${k}Range`).oninput = e => { $(`${key}_${k}W`).value = e.target.value; };
+    $(`${key}_${k}Range`).onchange = e => onLayerChange(key, k + "W", parseFloat(e.target.value));
+    $(`${key}_${k}W`).onchange = e => {
+      const v = Math.max(0.01, parseFloat(String(e.target.value).replace(",", ".")) || 0.05);
+      onLayerChange(key, k + "W", Math.round(v * 1000) / 1000);
+    };
+  }
+}
+for (const key of ["opt", "base"]) {
+  $(key + "_fnHead").onclick = () => {
+    const s = state.g[key];
+    s.fnOpen = !s.fnOpen; syncFn(key); saveState();
+    if (s.fnOpen) openFunctions(key).catch(e => { console.error(e); status("Could not read floor plans: " + e.message); });
+  };
+  $(key + "_fnOn").onchange = e => { state.g[key].fnOn = e.target.checked; syncFn(key); renderFnList(key); schedule(key); };
+}
+const ds = (field, v) => { state.dist[field] = v; syncDist(); schedule("dist"); };
+const num = (v, d) => { const x = parseFloat(String(v).replace(",", ".")); return isNaN(x) ? d : Math.max(0, x); };
+$("ds_on").onchange = e => ds("on", e.target.checked);
+$("ds_from").onchange = e => ds("from", num(e.target.value, 2));
+$("ds_to").onchange = e => ds("to", num(e.target.value, 8));
+$("ds_col").oninput = e => ds("col", e.target.value);
+$("ds_grad").onchange = e => ds("grad", e.target.checked);
+$("ds_farCol").oninput = e => ds("farCol", e.target.value);
+$("ds_labels").onchange = e => ds("labels", e.target.checked);
+$("ds_labelCol").oninput = e => ds("labelCol", e.target.value);
+$("ds_labelSize").onchange = e => ds("labelSize", Math.max(0.3, num(e.target.value, 1.2)));
+$("ds_base").onchange = e => ds("base", e.target.checked);
+$("ds_head").onclick = () => { state.dist.open = !state.dist.open; renderDistList(); saveState(); };
+$("ds_csv").onclick = () => distCsv().catch(e => status("Copy failed: " + e.message));
+$("veg_opacity").oninput = e => { $("veg_opacityVal").textContent = Math.round(e.target.value * 100) + " %"; };
+$("veg_opacity").onchange = e => onLayerChange("veg", "opacity", parseFloat(e.target.value));
+const setTol = (field, v) => { state.tol[field] = v; syncTol(); schedule("opt", "base", "veg"); };
+$("tol_gap").onchange = e => setTol("gap", Math.min(2, Math.max(0, parseFloat(String(e.target.value).replace(",", ".")) || 0)));
+$("tol_angle").onchange = e => setTol("angle", Math.min(30, Math.max(0.1, parseFloat(String(e.target.value).replace(",", ".")) || 3)));
+function syncTol() { $("tol_gap").value = state.tol.gap; $("tol_angle").value = state.tol.angle; }
+$("g_on").onchange = e => { state.on = e.target.checked; syncMaster(); schedule("opt", "base", "veg", "above", "dist"); };
+const ab = (field, v) => { state.above[field] = v; syncAbove(); schedule("above"); };
+$("ab_on").onchange = e => ab("on", e.target.checked);
+$("ab_minus").onclick = () => ab("floor", Math.max(0, state.above.floor - 1));
+$("ab_plus").onclick = () => ab("floor", state.above.floor + 1);
+$("ab_col").oninput = e => ab("col", e.target.value);
+$("ab_base").onchange = e => ab("base", e.target.checked);
+$("ab_fh").onchange = e => ab("fh", Math.max(1, parseFloat(e.target.value) || 3));
+
+$("btnRefresh").onclick = async () => {
+  triCache.clear(); floorCache.clear(); for (const k in geo) delete geo[k]; for (const k in fnData) delete fnData[k]; wallCache.clear();
+  for (const k of ["opt", "base", "veg"]) { await clearMeshes(k); await setHidden(k, false); }
+  groupsLoaded = false;
+  status("Reloading geometry…");
+  schedule("opt", "base", "veg", "above", "dist");
+};
+$("btnReset").onclick = () => {
+  state.g = JSON.parse(JSON.stringify(DEFAULTS));
+  state.above.on = false; state.on = true; state.dist.on = false; syncDist();
+  LAYERS.forEach(l => syncCard(l.key)); syncAbove(); syncMaster();
+  schedule("opt", "base", "veg", "above");
+};
+
+// =====================================================================
+// METRICS
+// =====================================================================
+let data = [], csvRows = [];
+const NOTES = {
+  facade: "m². Facade = faces within the wall tolerance of vertical. N 315–45°, E 45–135°, S 135–225°, W 225–315°. Assumes project +Y = north (use North offset). Walls between touching buildings are counted.",
+  func: "m² GFA by function, from Forma Area metrics (same numbers as Forma's own panel).",
+  floors: "m² per floor. 'units' = floor plans with units and functions; 'floors' = floor outlines only (no function per floor). Elevation is relative to the building base.",
+};
+
+async function scopePaths() {
+  if (!groupsLoaded) await loadGroups();
+  return state.scope === "option" ? groups.opt : state.scope === "base" ? groups.base : [...groups.opt, ...groups.base];
+}
+
 async function run(paths) {
   const north = parseFloat($("north").value) || 0;
   const tol = parseFloat($("tol").value) || 5;
-  if (!paths.length) { $("status").textContent = "No buildings found."; data = []; render(); return; }
-  $("status").textContent = `Calculating ${paths.length} building(s)...`;
+  if (!paths.length) { status("No buildings found."); data = []; renderMetrics(); return; }
+  status(`Calculating ${paths.length} building(s)…`);
   const out = [];
   for (let i = 0; i < paths.length; i++) {
     const path = paths[i];
     try {
-      const tri = await Forma.geometry.getTriangles({ path });
-      const fac = tri && tri.length >= 9 ? analyseTriangles(tri, north, tol) : null;
+      const [tri] = await trianglesFor([path]);
+      const fac = tri ? analyseTriangles(tri, north, tol) : null;
       const [name, met, fl] = await Promise.all([nameOf(path, i), metricsOf(path), floorsOf(path)]);
       if (!fac && met.gfa == null && !fl.floors.length) continue;
-      out.push({ path, name, tri: tri && tri.length >= 9 ? tri : null, ...(fac || {}), ...met, ...fl });
+      out.push({ path, name, ...(fac || {}), ...met, ...fl });
     } catch (e) { console.warn("Failed for", path, e); }
   }
   data = out;
-  $("status").textContent = `${out.length} building(s). ${new Date().toLocaleTimeString()}`;
-  if (tab === "height") await highlight();
-  render();
+  renderMetrics();
+  status(`${out.length} building(s) calculated, ${new Date().toLocaleTimeString("lt-LT")}.`);
 }
 
-// function name/colour lookup from area metrics
 function fnInfo() {
   const m = {};
   for (const b of data) for (const fn of b.fns || []) m[fn.id] = { name: fn.name, color: fn.color };
-  return id => m[id] || { name: id === "unassigned" ? "Unassigned" : id, color: "#ccc" };
+  return id => m[id] || { name: id === "unassigned" ? "Unassigned" : id, color: "#c7c7cc" };
 }
-
-// ---------- render ----------
 function table(head, rows, totalRow) {
   const h = `<tr>${head.map(c => `<th>${c}</th>`).join("")}</tr>`;
   const b = rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
   const t = totalRow ? `<tr class="total">${totalRow.map(c => `<td>${c}</td>`).join("")}</tr>` : "";
-  return `<table>${h}${b}${t}</table>`;
+  return `<div class="tablecard"><table>${h}${b}${t}</table></div>`;
 }
-const sw = c => `<span class="sw" style="background:${esc(c)}"></span>`;
+const dot = c => `<span class="sw" style="background:${esc(c)}"></span>`;
 
-function render() {
+function renderMetrics() {
+  const tab = state.tab;
   $("note").textContent = NOTES[tab];
-  $("facadeOpts").style.display = tab === "facade" ? "flex" : "none";
-  $("heightOpts").style.display = tab === "height" ? "flex" : "none";
+  $("facadeOpts").classList.toggle("hidden", tab !== "facade");
   if (!data.length) { $("out").innerHTML = ""; csvRows = []; return; }
   const s = k => data.reduce((a, r) => a + (r[k] || 0), 0);
 
@@ -300,7 +1574,6 @@ function render() {
   }
 
   if (tab === "func") {
-    // site totals by function
     const site = {};
     for (const b of data) for (const fn of b.fns) {
       site[fn.id] ??= { name: fn.name, color: fn.color, value: 0 };
@@ -309,20 +1582,18 @@ function render() {
     const gfa = s("gfa");
     const list = Object.entries(site).map(([id, x]) => ({ id, ...x })).sort((a, b) => b.value - a.value);
     let html = `<h2>Site</h2>` + table(["Function", "GFA", "Share"],
-      list.map(x => [sw(x.color) + esc(x.name), f(x.value), pct(x.value, gfa)]),
-      ["Total", f(gfa), ""]);
+      list.map(x => [dot(x.color) + esc(x.name), f(x.value), pct(x.value, gfa)]), ["Total", f(gfa), ""]);
     csvRows = [["Building", "Function", "GFA m2", "Share"]];
     list.forEach(x => csvRows.push(["Site", x.name, x.value, gfa ? x.value / gfa : null]));
-    // per building
     html += `<h2>By building</h2>`;
-    const head = ["Building", ...list.map(x => sw(x.color) + esc(x.name)), "Total"];
+    const head = ["Building", ...list.map(x => dot(x.color) + esc(x.name)), "Total"];
     const rows = data.map(b => {
       const byId = Object.fromEntries(b.fns.map(fn => [fn.id, fn.value]));
       b.fns.forEach(fn => csvRows.push([b.name, fn.name, fn.value, b.gfa ? fn.value / b.gfa : null]));
       return [esc(b.name), ...list.map(x => f(byId[x.id] || 0)), f(b.gfa)];
     });
     html += table(head, rows, ["Total", ...list.map(x => f(x.value)), f(gfa)]);
-    if (!list.length) html += `<p>No functions found. Assign functions to buildings or units in Forma.</p>`;
+    if (!list.length) html += `<div class="foot">No functions found. Assign functions to buildings or units in Forma.</div>`;
     $("out").innerHTML = html;
   }
 
@@ -332,9 +1603,9 @@ function render() {
     csvRows = [["Building", "Floor", "Elevation m", "Function", "Area m2"]];
     for (const b of data) {
       html += `<h2>${esc(b.name)} <span class="src">(${b.source})</span></h2>`;
-      if (!b.floors.length) { html += `<p>No floor data. Imported model or plain mass.</p>`; continue; }
+      if (!b.floors.length) { html += `<div class="foot">No floor data. Imported model or plain mass.</div>`; continue; }
       const fnIds = [...new Set(b.floors.flatMap(fl => fl.byFn ? Object.keys(fl.byFn) : []))];
-      const head = ["Floor", "Elev.", ...fnIds.map(id => sw(info(id).color) + esc(info(id).name)), "Total"];
+      const head = ["Floor", "Elev.", ...fnIds.map(id => dot(info(id).color) + esc(info(id).name)), "Total"];
       const rows = b.floors.map(fl => {
         if (fl.byFn) fnIds.forEach(id => fl.byFn[id] && csvRows.push([b.name, fl.no, fl.elevation, info(id).name, fl.byFn[id]]));
         else csvRows.push([b.name, fl.no, fl.elevation, "", fl.total]);
@@ -346,61 +1617,97 @@ function render() {
     }
     $("out").innerHTML = html;
   }
-
-  if (tab === "height") {
-    const n = Math.max(0, parseInt($("hFloor").value, 10) || 0);
-    const head = ["Building", "Floors", "Height m", `Cut above fl. ${n}, m`, "Source", "Highlighted"];
-    const rows = data.map(b => {
-      const h = b.hl || {};
-      return [b.name, h.floors ?? "–", h.height != null ? h.height.toFixed(1) : "–",
-        h.cut != null ? h.cut.toFixed(1) : "–", h.method || "–", h.hit ? "yes" : "no"];
-    });
-    csvRows = [head, ...rows];
-    $("out").innerHTML = table(head, rows.map(r => r.map(esc)));
-  }
 }
 
-// ---------- UI ----------
-async function allBuildings() { return Forma.geometry.getPathsByCategory({ category: "building" }); }
-
-$("btnAll").onclick = async () => run(await allBuildings());
+$("btnAll").onclick = async () => run(await scopePaths());
 $("btnSel").onclick = async () => {
   const sel = await Forma.selection.getSelection();
-  const bld = new Set(await allBuildings());
-  run(sel.filter(p => bld.has(p)));
-};
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = async () => {
-  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
-  tab = b.dataset.tab;
-  if (tab === "height" && data.length) await highlight();
-  render();
-});
-for (const id of ["hFloor", "hColor", "hFallback"])
-  $(id).addEventListener("change", async () => { if (data.length) { await highlight(); render(); } });
-$("btnClear").onclick = async () => {
-  await Forma.render.cleanup();
-  data.forEach(b => { if (b.hl) b.hl.hit = false; });
-  render();
-  $("status").textContent = "Highlight cleared.";
+  const ok = new Set(await scopePaths());
+  run(sel.filter(p => ok.has(p)));
 };
 $("btnCsv").onclick = async () => {
-  const cell = v => typeof v === "number" ? v.toFixed(2).replace(".", ",") : (v ?? "");
+  const cell = v => typeof v === "number" ? v.toFixed(2).replace(".", ",") : String(v ?? "").replace(/<[^>]*>/g, "");
   await navigator.clipboard.writeText(csvRows.map(r => r.map(cell).join(";")).join("\n"));
-  $("status").textContent = "CSV copied (semicolon, decimal comma).";
+  status("CSV copied (semicolon, decimal comma).");
 };
+$("scope").onchange = e => { state.scope = e.target.value; saveState(); };
 let unsub = null;
 $("live").onchange = async e => {
   if (e.target.checked) {
     const s = await Forma.selection.subscribe(async ({ paths }) => {
-      const bld = new Set(await allBuildings());
-      run(paths.filter(p => bld.has(p)));
+      const ok = new Set(await scopePaths());
+      run(paths.filter(p => ok.has(p)));
     });
     unsub = s.unsubscribe;
   } else if (unsub) { unsub(); unsub = null; }
 };
+document.querySelectorAll("#subSeg button").forEach(b => b.onclick = () => {
+  state.tab = b.dataset.tab;
+  document.querySelectorAll("#subSeg button").forEach(x => x.classList.toggle("on", x === b));
+  renderMetrics(); saveState();
+});
 
-render();
-$("status").textContent = `Connected to project ${Forma.getProjectId()}.`;
+// =====================================================================
+// pages, saved settings, start
+// =====================================================================
+function showPage(p) {
+  state.page = p;
+  document.querySelectorAll("#mainSeg button").forEach(b => b.classList.toggle("on", b.dataset.page === p));
+  $("page-graphics").classList.toggle("hidden", p !== "graphics");
+  $("page-metrics").classList.toggle("hidden", p !== "metrics");
+  saveState();
+}
+document.querySelectorAll("#mainSeg button").forEach(b => b.onclick = () => showPage(b.dataset.page));
+
+const KEY = "pupa-forma-v3";
+function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!s) return;
+    for (const k of Object.keys(DEFAULTS)) {
+      state.g[k] = { ...DEFAULTS[k], ...(s.g?.[k] || {}) };
+      if (state.g[k].mode === "hidden") { state.g[k].mode = "original"; state.g[k].visible = false; }
+    }
+    state.above = { ...state.above, ...(s.above || {}) };
+    if (typeof s.on === "boolean") state.on = s.on;
+    state.tol = { ...state.tol, ...(s.tol || {}) };
+    state.dist = { ...state.dist, ...(s.dist || {}) };
+    ["page", "tab", "scope"].forEach(k => { if (s[k]) state[k] = s[k]; });
+  } catch {}
+}
+
+loadState();
+LAYERS.forEach(l => syncCard(l.key));
+syncAbove();
+syncMaster();
+syncTol();
+syncDist();
+$("scope").value = state.scope;
+document.querySelectorAll("#subSeg button").forEach(x => x.classList.toggle("on", x.dataset.tab === state.tab));
+showPage(state.page);
+renderMetrics();
+
+// DEV only: reload the panel by itself when index.html changes on the local test server
+if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+  $("devTag").classList.remove("hidden");
+  let ver = null;
+  setInterval(async () => {
+    try {
+      const t = await (await fetch("/__version", { cache: "no-store" })).text();
+      if (ver && t !== ver) location.reload();
+      ver = t;
+    } catch {}
+  }, 1000);
+}
+
+status(`Connected to ${Forma.getProjectId()}.`);
+loadGroups().then(() => {
+  for (const key of ["opt", "base"]) if (state.g[key].fnOpen) openFunctions(key).catch(console.error);
+  const needs = state.on ? ["opt", "base", "veg"].filter(k => state.g[k].mode !== "original" || !state.g[k].visible || state.g[k].fnOn) : [];
+  if (needs.length || (state.on && (state.above.on || state.dist.on))) schedule(...needs, "above", "dist");
+  else status(`Connected. ${groups.opt.length} option, ${groups.base.length} base buildings, ${groups.veg.length} vegetation.`);
+}).catch(e => { console.error(e); status("Could not read the scene: " + e.message); });
 </script>
 </body>
 </html>
