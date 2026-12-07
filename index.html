@@ -35,6 +35,13 @@
   <button data-tab="facade" class="on">Facades</button>
   <button data-tab="func">Functions</button>
   <button data-tab="floors">Floors</button>
+  <button data-tab="height">Height</button>
+</div>
+<div class="bar" id="heightOpts" style="display:none">
+  <label>Highlight above floor <input type="number" id="hFloor" value="5" step="1" min="0"></label>
+  <label>Colour <input type="color" id="hColor" value="#e4572e"></label>
+  <label title="Used only for buildings without floor data">Fallback floor height <input type="number" id="hFallback" value="3" step="0.1" min="1">m</label>
+  <button id="btnClear">Clear highlight</button>
 </div>
 <div class="bar" id="facadeOpts">
   <label>North offset <input type="number" id="north" value="0" step="1">°</label>
@@ -60,7 +67,8 @@ let csvRows = [];       // rows for the current tab, for CSV
 const NOTES = {
   facade: "m². Facade = triangles within the wall tolerance of vertical. N 315–45°, E 45–135°, S 135–225°, W 225–315°. Assumes project +Y = north (use North offset). Walls between touching buildings are counted.",
   func: "m² GFA by function, from Forma Area metrics (same numbers as Forma's own panel).",
-  floors: "m² per floor. Source per building: 'units' = floor plans with units and functions; 'floors' = floor polygons only (no function per floor). Elevation is relative to the building base."
+  floors: "m² per floor. Source per building: 'units' = floor plans with units and functions; 'floors' = floor polygons only (no function per floor). Elevation is relative to the building base.",
+  height: "Colours everything above the chosen floor (e.g. 5 = floors 6 and up). Cut height comes from each building's floor data; buildings without floor data use the fallback floor height. Highlight is view-only, nothing is saved to the proposal."
 };
 
 // ---------- geometry helpers ----------
@@ -172,6 +180,69 @@ async function nameOf(path, i) {
   catch { return `Building ${i + 1}`; }
 }
 
+// ---------- height highlight ----------
+// keep the part of each triangle above z = cut; push it out 5 cm along its normal so it draws over the building
+function clipAbove(tri, cut, out) {
+  for (let i = 0; i + 8 < tri.length; i += 9) {
+    const p = [[tri[i], tri[i+1], tri[i+2]], [tri[i+3], tri[i+4], tri[i+5]], [tri[i+6], tri[i+7], tri[i+8]]];
+    const ax = p[1][0]-p[0][0], ay = p[1][1]-p[0][1], az = p[1][2]-p[0][2];
+    const bx = p[2][0]-p[0][0], by = p[2][1]-p[0][1], bz = p[2][2]-p[0][2];
+    let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+    const len = Math.hypot(nx, ny, nz);
+    if (len === 0) continue;
+    nx = nx / len * 0.05; ny = ny / len * 0.05; nz = nz / len * 0.05;
+    const poly = [];
+    for (let k = 0; k < 3; k++) {
+      const a = p[k], b = p[(k + 1) % 3];
+      const ina = a[2] >= cut, inb = b[2] >= cut;
+      if (ina) poly.push(a);
+      if (ina !== inb) {
+        const t = (cut - a[2]) / (b[2] - a[2]);
+        poly.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), cut]);
+      }
+    }
+    for (let k = 1; k + 1 < poly.length; k++)
+      for (const v of [poly[0], poly[k], poly[k + 1]]) out.push(v[0] + nx, v[1] + ny, v[2] + nz);
+  }
+}
+
+function cutHeightOf(b, n, fallback) {
+  if (b.floors && b.floors.length) {
+    if (b.floors.length <= n) return { cut: null, method: b.source, floors: b.floors.length };
+    return { cut: b.floors[n].elevation, method: b.source, floors: b.floors.length };
+  }
+  return { cut: n * fallback, method: "fallback", floors: null };
+}
+
+async function highlight() {
+  await Forma.render.cleanup();
+  const n = Math.max(0, parseInt($("hFloor").value, 10) || 0);
+  const fallback = parseFloat($("hFallback").value) || 3;
+  const hex = $("hColor").value;
+  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const pos = [];
+  for (const b of data) {
+    const h = cutHeightOf(b, n, fallback);
+    b.hl = { ...h, hit: false };
+    if (h.cut == null || !b.tri) continue;
+    let base = Infinity, top = -Infinity;
+    for (let i = 2; i < b.tri.length; i += 3) { base = Math.min(base, b.tri[i]); top = Math.max(top, b.tri[i]); }
+    b.hl.height = top - base;
+    if (top - base <= h.cut + 0.01) continue;
+    const before = pos.length;
+    clipAbove(b.tri, base + h.cut, pos);
+    b.hl.hit = pos.length > before;
+  }
+  if (pos.length) {
+    const position = new Float32Array(pos);
+    const color = new Uint8Array((position.length / 3) * 4);
+    for (let i = 0; i < color.length; i += 4) { color[i] = rgb[0]; color[i+1] = rgb[1]; color[i+2] = rgb[2]; color[i+3] = 255; }
+    await Forma.render.addMesh({ geometryData: { position, color } });
+  }
+  const hits = data.filter(b => b.hl?.hit).length;
+  $("status").textContent = `${hits} of ${data.length} building(s) above floor ${n}.`;
+}
+
 // ---------- run ----------
 async function run(paths) {
   const north = parseFloat($("north").value) || 0;
@@ -186,12 +257,13 @@ async function run(paths) {
       const fac = tri && tri.length >= 9 ? analyseTriangles(tri, north, tol) : null;
       const [name, met, fl] = await Promise.all([nameOf(path, i), metricsOf(path), floorsOf(path)]);
       if (!fac && met.gfa == null && !fl.floors.length) continue;
-      out.push({ path, name, ...(fac || {}), ...met, ...fl });
+      out.push({ path, name, tri: tri && tri.length >= 9 ? tri : null, ...(fac || {}), ...met, ...fl });
     } catch (e) { console.warn("Failed for", path, e); }
   }
   data = out;
-  render();
   $("status").textContent = `${out.length} building(s). ${new Date().toLocaleTimeString()}`;
+  if (tab === "height") await highlight();
+  render();
 }
 
 // function name/colour lookup from area metrics
@@ -213,6 +285,7 @@ const sw = c => `<span class="sw" style="background:${esc(c)}"></span>`;
 function render() {
   $("note").textContent = NOTES[tab];
   $("facadeOpts").style.display = tab === "facade" ? "flex" : "none";
+  $("heightOpts").style.display = tab === "height" ? "flex" : "none";
   if (!data.length) { $("out").innerHTML = ""; csvRows = []; return; }
   const s = k => data.reduce((a, r) => a + (r[k] || 0), 0);
 
@@ -273,6 +346,18 @@ function render() {
     }
     $("out").innerHTML = html;
   }
+
+  if (tab === "height") {
+    const n = Math.max(0, parseInt($("hFloor").value, 10) || 0);
+    const head = ["Building", "Floors", "Height m", `Cut above fl. ${n}, m`, "Source", "Highlighted"];
+    const rows = data.map(b => {
+      const h = b.hl || {};
+      return [b.name, h.floors ?? "–", h.height != null ? h.height.toFixed(1) : "–",
+        h.cut != null ? h.cut.toFixed(1) : "–", h.method || "–", h.hit ? "yes" : "no"];
+    });
+    csvRows = [head, ...rows];
+    $("out").innerHTML = table(head, rows.map(r => r.map(esc)));
+  }
 }
 
 // ---------- UI ----------
@@ -284,10 +369,20 @@ $("btnSel").onclick = async () => {
   const bld = new Set(await allBuildings());
   run(sel.filter(p => bld.has(p)));
 };
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = async () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
-  tab = b.dataset.tab; render();
+  tab = b.dataset.tab;
+  if (tab === "height" && data.length) await highlight();
+  render();
 });
+for (const id of ["hFloor", "hColor", "hFallback"])
+  $(id).addEventListener("change", async () => { if (data.length) { await highlight(); render(); } });
+$("btnClear").onclick = async () => {
+  await Forma.render.cleanup();
+  data.forEach(b => { if (b.hl) b.hl.hit = false; });
+  render();
+  $("status").textContent = "Highlight cleared.";
+};
 $("btnCsv").onclick = async () => {
   const cell = v => typeof v === "number" ? v.toFixed(2).replace(".", ",") : (v ?? "");
   await navigator.clipboard.writeText(csvRows.map(r => r.map(cell).join(";")).join("\n"));
