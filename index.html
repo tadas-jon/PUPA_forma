@@ -138,6 +138,43 @@
   .chip-x { margin-left: 4px; opacity: .5; }
   #pr_where { flex: none; max-width: 110px; }
   body { overflow-x: hidden; }
+  #sw_list .wells { flex: none; flex-wrap: nowrap; gap: 3px; }
+  #sw_list .wells input[type=color] { width: 20px; height: 20px; }
+  /* colour choice: one bubble, a small popover with 7 colours and an own-colour button */
+  .cbub { position: relative; display: inline-flex; flex: none; }
+  .cbub .bubble { width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+    box-shadow: inset 0 0 0 .5px rgba(0,0,0,.22), 0 1px 2px rgba(0,0,0,.08); }
+  .cbub input[type=color] { position: absolute; left: 0; top: 0; width: 22px; height: 22px; opacity: 0; pointer-events: none; }
+  #cpop { position: fixed; z-index: 50; background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    border-radius: 12px; padding: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.18), 0 0 0 .5px rgba(0,0,0,.08);
+    display: grid; grid-template-columns: repeat(4, 24px); gap: 7px; }
+  #cpop button { width: 24px; height: 24px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.2); }
+  #cpop button.on { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--accent); }
+  #cpop button.own { background: conic-gradient(#ff3b30, #ffcc00, #34c759, #5ac8fa, #007aff, #af52de, #ff3b30); position: relative; }
+  #cpop button.own::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; }
+  .unit { color: var(--secondary); font-size: 11px; margin-left: -4px; }
+  /* compact */
+  body { padding: 10px 10px 20px; font-size: 12.5px; }
+  .row { min-height: 32px; padding: 3px 10px; gap: 6px; }
+  .row + .row::before { left: 10px; }
+  .section { margin-bottom: 10px; }
+  .section-head { margin: 0 10px 4px; }
+  .switch { width: 36px; height: 21px; }
+  .switch span::after { width: 17px; height: 17px; }
+  .switch input:checked + span::after { transform: translateX(15px); }
+  .btn { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+  .num, .inline .num { width: 44px; padding: 3px 5px; }
+  .seg.mini { width: 150px; }
+  .lhead { min-height: 38px; }
+  .lhead b { font-size: 13px; }
+  .lbody .row { padding-left: 22px; min-height: 30px; }
+  .lbody .row + .row::before { left: 22px; }
+  .fnbody .row { padding-left: 22px; min-height: 30px; }
+  .fnbody .row + .row::before { left: 22px; }
+  .layer { margin-bottom: 8px; border-left-width: 3px; }
+  .group-head { min-height: 30px; }
+  h1 { font-size: 15px; margin-bottom: 8px; }
+  .seg { margin-bottom: 8px; }
   .txt { min-width: 0; width: 0; flex: 1; font: inherit; border: 0; background: var(--fill); border-radius: 7px; padding: 6px 8px; }
 </style>
 </head>
@@ -157,13 +194,13 @@
     <div class="card">
       <div class="row"><span class="lbl"><b>Custom graphics</b> <span class="sub">off = Forma's look</span></span>
         <label class="switch"><input type="checkbox" id="g_on"><span></span></label></div>
-      <div class="row"><span class="lbl">Soft shadows <div class="sub">Ambient occlusion on buildings: walls darken softly near the ground, in corners and where buildings stand close; a soft shadow lies on the ground around each building. Works with any colours</div></span>
+      <div class="row"><span class="lbl">Soft shadows <div class="sub">Darker near the ground and between buildings</div></span>
         <label class="switch"><input type="checkbox" id="ao_on"><span></span></label></div>
       <div class="row hidden" id="ao_row"><span class="lbl">Strength</span>
         <div class="slider"><input type="range" id="ao_k" min="0.1" max="1" step="0.05"><span class="val" id="ao_kVal"></span></div></div>
       <div class="row hidden" id="ao_layers"><span class="lbl">On</span>
         <div class="chips"><button id="ao_opt">Proposal buildings</button><button id="ao_base">Base buildings</button></div></div>
-      <div class="row"><span class="lbl">Allow selecting buildings <div class="sub">Recolours Forma's buildings so you can click them; Forma's thin lines stay</div></span>
+      <div class="row"><span class="lbl">Allow selecting buildings <div class="sub">Recolours Forma's own buildings, so they stay clickable</div></span>
         <label class="switch"><input type="checkbox" id="g_click"><span></span></label></div>
       <div class="row"><div class="chips left" id="pr_chips"></div></div>
       <div class="row disclosure" id="pr_head"><span class="lbl">Save or manage presets <span class="sub" id="pr_sub"></span></span><span class="chev" id="pr_chev">›</span></div>
@@ -196,6 +233,11 @@
           <div class="row"><span class="lbl">Outline: join gaps up to</span><span><input type="number" class="num" id="tol_gap" min="0" step="0.05"> m</span></div>
           <div class="row"><span class="lbl">Outline: flat up to</span><span><input type="number" class="num" id="tol_angle" min="0.1" step="0.5"> °</span></div>
         </div>
+        <div class="row disclosure" id="sw_head"><span class="lbl">Colour choices <div class="sub">The 7 colours offered for buildings, lines, vegetation and highlights</div></span><span class="chev" id="sw_chev">›</span></div>
+        <div class="hidden" id="sw_body"><div id="sw_list"></div>
+          <div class="row"><span class="lbl"></span><button class="btn" id="sw_save">Save for PUPA</button><button class="btn" id="sw_reset">Built-in</button></div></div>
+        <div class="row"><span class="lbl">PUPA defaults <div class="sub" id="def_sub">Colours, lines and layer settings used by Reset, for the whole studio</div></span>
+          <span class="inline"><button class="btn" id="def_save">Save current as default</button><button class="btn" id="def_clear">Built-in</button></span></div>
         <div class="row"><span class="lbl"></span><button class="btn" id="btnRefresh">Refresh geometry</button><button class="btn" id="btnReset">Reset</button></div>
       </div>
     </div>
@@ -772,7 +814,7 @@ async function outlineEdges(triArrays, gap = 0.2, angleDeg = 3, pause = null) {
 const DEFAULTS = {
   opt:  { visible: true, palette: "light", cols: null, n: 8, con: 0, fromA: "#c9b298", fromB: "#9a9a9e", useB: false, open: true, seed: 0, mode: "original", fnOn: false, fnOpen: false, fnItems: {}, faces: true, faceCol: "#ffffff", lines: true, linesCol: "#8e8e93", linesW: 0.1, outline: true, outlineCol: "#1c1c1e", outlineW: 0.3 },
   base: { visible: true, palette: "light", cols: null, n: 8, con: 0, fromA: "#c9b298", fromB: "#9a9a9e", useB: false, open: false, seed: 0, mode: "original", fnOn: false, fnOpen: false, fnItems: {}, faces: true, faceCol: "#e5e5ea", lines: false, linesCol: "#aeaeb2", linesW: 0.1, outline: true, outlineCol: "#8e8e93", outlineW: 0.3 },
-  veg:  { visible: true, palette: "vfresh", cols: null, n: 8, con: 0, fromA: "#8fb581", fromB: "#c9b27a", useB: false, open: false, seed: 0, mode: "original", faces: true, faceCol: "#a8c69a", opacity: 1, treesOnly: true, lines: false, linesCol: "#7a9a6e", linesW: 0.1, outline: false, outlineCol: "#5b7f4f", outlineW: 0.3 },
+  veg:  { visible: true, palette: "vfresh", cols: null, n: 8, con: 0, fromA: "#8fb581", fromB: "#c9b27a", useB: false, open: false, seed: 0, mode: "original", faces: true, faceCol: "#a8c69a", opacity: 1, treesOnly: false, lines: false, linesCol: "#7a9a6e", linesW: 0.1, outline: false, outlineCol: "#5b7f4f", outlineW: 0.3 },
 };
 const LAYERS = [
   { key: "opt",  title: "Proposal buildings", foot: "Buildings drawn in this proposal." },
@@ -848,16 +890,20 @@ function resizeCols(base, n) {
   }
   return out;
 }
-// more contrast: spreads lightness away from the average and makes colours stronger; greys stay grey (0 = as saved)
+// more contrast: the first and last colour stay exactly as picked; the colours between them get stronger
+// saturation and are spread apart in lightness, within the range of the two end colours (0 = as saved)
 function contrastCols(cols, c) {
-  if (!c) return cols.slice();
-  const rgb = cols.map(hex2rgb), mid = rgb.map(v => (Math.max(...v) + Math.min(...v)) / 2);
-  const mean = mid.reduce((a, x) => a + x, 0) / mid.length;
-  return rgb.map((v, i) => {
-    const light = Math.min(0.97, Math.max(0.1, mean + (mid[i] - mean) * (1 + 5 * c)));
-    const chroma = Math.max(...v) - Math.min(...v);
-    const k = 1 + 2 * c * Math.min(1, chroma / 0.2);            // the more colour it has, the stronger it gets
-    return rgb2hex(v.map(x => light + (x - mid[i]) * k));
+  if (!c || cols.length < 3) return cols.slice();
+  const hsl = cols.map(x => rgb2hsl(hex2rgb(x)));
+  const l0 = hsl[0][2], l1 = hsl[hsl.length - 1][2];
+  const lo = Math.max(0.08, Math.min(l0, l1) - 0.08), hi = Math.min(0.97, Math.max(l0, l1) + 0.08);
+  const mid = hsl.slice(1, -1), mean = mid.reduce((a, x) => a + x[2], 0) / mid.length;
+  return cols.map((x, i) => {
+    if (i === 0 || i === cols.length - 1) return x;
+    const [h, s, l] = hsl[i];
+    const sat = s < 0.15 ? s : Math.min(1, s * (1 + 1.2 * c));                 // greys stay grey
+    const light = Math.min(hi, Math.max(lo, mean + (l - mean) * (1 + 2.5 * c)));
+    return rgb2hex(hsl2rgb([h, sat, light]));
   });
 }
 // shades from one or two picked colours: light to dark, mixed between the two, with a little hue play
@@ -874,12 +920,19 @@ function makeFrom(a, b, n, seed) {
   }
   return out;
 }
+// n colours from the first to the last, evenly spaced (mixed in lightness, saturation and hue)
+function rangeCols(a, b, n) {
+  const A = rgb2hsl(hex2rgb(a)), B = rgb2hsl(hex2rgb(b));
+  if (!A[1]) A[0] = B[0]; if (!B[1]) B[0] = A[0];                // a grey takes the other colour's hue
+  const dh = ((B[0] - A[0] + 540) % 360) - 180;
+  return Array.from({ length: n }, (_, i) => { const t = n > 1 ? i / (n - 1) : 0;
+    return rgb2hex(hsl2rgb([(A[0] + dh * t + 360) % 360, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t])); });
+}
 const colsOf = s => contrastCols(resizeCols(baseCols(s), s.n || baseCols(s).length), s.con || 0);
 const hashStr = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
 const lineRow = (key, k, title) => `
       <div class="row ${key}-cr"><span class="lbl">${title}</span>
-        <span class="inline"><span class="inline ${key}-${k}"><input type="color" id="${key}_${k}Col">
-          <input type="number" class="num" id="${key}_${k}W" min="0.05" step="0.05"> m</span>${sw(key + "_" + k)}</span></div>`;
+        <span class="inline"><span class="inline ${key}-${k}"><input type="color" id="${key}_${k}Col"><input type="number" class="num" id="${key}_${k}W" min="0.05" step="0.05"><span class="unit">m</span></span>${sw(key + "_" + k)}</span></div>`;
 function cardHtml({ key, title }) {
   return `
   <div class="layer lay-${key}">
@@ -894,22 +947,21 @@ function cardHtml({ key, title }) {
       <div id="${key}_colBody">
       <div class="row"><div class="chips left" id="${key}_styles"></div></div>
       <div class="fnbody" id="${key}_mine"></div>
-      <div class="row"><span class="lbl">Make from <div class="sub">One or two colours; shades are mixed from them</div></span>
-        <span class="inline"><input type="color" id="${key}_fromA"><input type="color" id="${key}_fromB">${sw(key + "_useB")}<button class="btn" id="${key}_make">Make</button></span></div>
+      <div class="row"><span class="lbl">From – to <div class="sub">Pick the first and last colour: 7 colours are made between them</div></span>
+        <span class="inline"><input type="color" id="${key}_fromA"><span class="prev" id="${key}_range" style="width:56px"></span><input type="color" id="${key}_fromB"></span></div>
       <div class="row"><span class="wells" id="${key}_wells"></span><button class="btn" id="${key}_shuffle">Shuffle</button></div>
       <div class="row"><span class="lbl">More colours</span>
         <div class="stepper"><button id="${key}_nMinus">−</button><span id="${key}_n"></span><button id="${key}_nPlus">+</button></div></div>
       <div class="row"><span class="lbl">More contrast</span>
         <div class="slider"><input type="range" id="${key}_con" min="0" max="1" step="0.05"><span class="val" id="${key}_conVal"></span></div></div>
-      <div class="row"><input type="text" class="txt" id="${key}_stName" placeholder="Name for these colours"><button class="btn" id="${key}_stSave">${key === "veg" ? "Save as vegetation style" : "Save to PUPA styles"}</button></div>
-      </div></div>
+      </div>
+      <div class="row hidden" id="${key}_chg" style="background:#fff8e6"><span class="lbl">Colours changed <div class="sub" id="${key}_chgSub">Save them as a PUPA style?</div></span></div>
+      <div class="row hidden" id="${key}_chg2" style="background:#fff8e6"><input type="text" class="txt" id="${key}_stName" placeholder="Style name">
+        <button class="btn" id="${key}_stSave">Save</button><button class="btn" id="${key}_stUndo">Undo</button></div>
+      </div>
       <div class="row ${key}-c"><span class="lbl">Faces</span>
         <span class="inline"><span class="inline ${key}-faces"><input type="color" id="${key}_faceCol"></span>${sw(key + "_faces")}</span></div>
-      ${key === "veg" ? `<div class="row"><span class="lbl">No ground shapes <div class="sub">Removes the shapes under tree areas and tree lines; their trees stay</div></span>${sw("veg_treesOnly")}</div>
-      <div class="row"><span class="lbl">Sorted wrong? <div class="sub" id="veg_markSub"></div></span>
-        <span class="inline"><button class="btn" id="veg_markTree">Tree</button><button class="btn" id="veg_markArea">Area / line</button><button class="btn" id="veg_markClear">Clear</button></span></div>
-      <div class="row"><span class="lbl">Report <div class="sub">Select a tree area or line in Forma, then press: shows what Forma calls it</div></span><button class="btn" id="veg_report">Make report</button></div>
-      <div class="row hidden" id="veg_repRow"><textarea id="veg_repText" readonly style="width:100%;height:160px;font:11px/1.3 ui-monospace,Menlo,monospace;border:0;background:var(--fill);border-radius:7px;padding:6px"></textarea></div>` : ""}
+      
       ${key === "veg" ? `<div class="row ${key}-cr" id="veg_opRow"><span class="lbl">Opacity <div class="sub" id="veg_opSub"></div></span>
         <div class="slider"><input type="range" id="veg_opacity" min="0.1" max="1" step="0.05"><span class="val" id="veg_opacityVal"></span></div></div>` : ""}
       ${key === "opt" || key === "base" ? fnSection(key) : ""}
@@ -921,10 +973,104 @@ function cardHtml({ key, title }) {
 }
 $("cards").innerHTML = LAYERS.map(cardHtml).join("");
 
+// ---------- colour choice: 7 preset colours, the 8th is a free colour picker ----------
+// four sets, changed in Settings and kept for the whole studio
+const SWATCH_KEY = "pupa-swatches-v1";
+const SWATCH_SETS = {
+  bld:  { name: "Buildings",  cols: ["#ffffff", "#f2f2f2", "#e5e5ea", "#d1d1d6", "#e9dfd3", "#dfe6da", "#d8dee9"] },
+  line: { name: "Lines",      cols: ["#1c1c1e", "#3a3a3c", "#636366", "#8e8e93", "#aeaeb2", "#c7c7cc", "#ffffff"] },
+  veg:  { name: "Vegetation", cols: ["#a8c69a", "#8fb581", "#c9dcc0", "#6e9a62", "#4e6a46", "#b9c9ad", "#d4ddca"] },
+  hl:   { name: "Highlights", cols: ["#007aff", "#34c759", "#ff9500", "#ff3b30", "#5e5ce6", "#c4001a", "#ffe58a"] },
+};
+let swatches = JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(SWATCH_SETS).map(([k, v]) => [k, v.cols]))));
+const setOfInput = id =>
+  /^veg_faceCol$/.test(id) ? "veg" : /_faceCol$/.test(id) ? "bld" : /_(lines|outline)Col$/.test(id) ? "line" :
+  /_fc_|^sel_col$|^ab_col$|^ds_(col|farCol|hoverCol|labelCol)$/.test(id) ? "hl" : null;
+function enhanceColours() {
+  document.querySelectorAll('input[type=color]').forEach(inp => {
+    if (inp.dataset.enh || !inp.id) return;
+    const set = setOfInput(inp.id);
+    if (!set) return;
+    inp.dataset.enh = set;
+    const box = document.createElement("span");
+    box.className = "cbub";
+    inp.replaceWith(box);
+    const bub = document.createElement("button");
+    bub.className = "bubble";
+    bub.title = "Colour";
+    bub.onclick = e => { e.stopPropagation(); openColours(inp, bub); };
+    box.append(bub, inp);
+    inp.addEventListener("input", refreshSwatches);
+  });
+  refreshSwatches();
+}
+let cpop = null;
+function closeColours() { if (cpop) { cpop.remove(); cpop = null; } }
+function openColours(inp, bub) {
+  if (cpop && cpop.dataset.for === inp.id) { closeColours(); return; }
+  closeColours();
+  const set = inp.dataset.enh, v = inp.value.toLowerCase();
+  cpop = document.createElement("div");
+  cpop.id = "cpop"; cpop.dataset.for = inp.id;
+  const pick = c => {
+    inp.value = c;
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+    refreshSwatches(); closeColours();
+  };
+  let hit = false;
+  for (const c of swatches[set]) {
+    const b = document.createElement("button");
+    b.style.background = c; b.title = c;
+    if (c.toLowerCase() === v) { b.classList.add("on"); hit = true; }
+    b.onclick = e => { e.stopPropagation(); pick(c); };
+    cpop.appendChild(b);
+  }
+  const own = document.createElement("button");
+  own.className = "own" + (hit ? "" : " on"); own.title = "Own colour";
+  own.onclick = e => { e.stopPropagation(); closeColours(); inp.click(); };     // the system colour picker
+  cpop.appendChild(own);
+  cpop.onclick = e => e.stopPropagation();
+  document.body.appendChild(cpop);
+  const r = bub.getBoundingClientRect(), w = cpop.offsetWidth, h = cpop.offsetHeight;
+  const left = Math.max(6, Math.min(window.innerWidth - w - 6, r.right - w));
+  const top = r.bottom + 6 + h < window.innerHeight ? r.bottom + 6 : Math.max(6, r.top - h - 6);
+  cpop.style.left = left + "px"; cpop.style.top = top + "px";
+}
+document.addEventListener("click", closeColours);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeColours(); });
+window.addEventListener("scroll", closeColours, true);
+function refreshSwatches() {
+  document.querySelectorAll(".cbub").forEach(box => {
+    const inp = box.querySelector("input"), bub = box.querySelector(".bubble");
+    bub.style.background = inp.value; bub.title = inp.value;
+  });
+}
+async function loadSwatches() {
+  try {
+    const r = await Forma.extensions.storage.getTextObject({ key: SWATCH_KEY, authcontext: await storageCtx("studio") });
+    const s = r?.data ? JSON.parse(r.data) : null;
+    if (s) for (const k of Object.keys(SWATCH_SETS)) if (Array.isArray(s[k]) && s[k].length === 7) swatches[k] = s[k];
+  } catch (e) { console.warn("swatches", e); }
+  renderSwatchSettings(); refreshSwatches();
+}
+function renderSwatchSettings() {
+  $("sw_list").innerHTML = Object.entries(SWATCH_SETS).map(([k, v]) => `<div class="row"><span class="lbl">${v.name}</span>
+    <span class="wells">${swatches[k].map((c, i) => `<input type="color" data-set="${k}" data-i="${i}" value="${c}">`).join("")}</span></div>`).join("");
+  $("sw_list").querySelectorAll("input").forEach(w => w.oninput = e => { swatches[w.dataset.set][+w.dataset.i] = e.target.value; refreshSwatches(); });
+}
+enhanceColours();
+
+
 // write state into the controls
 function syncCard(key) {
+  setTimeout(refreshSwatches);
   const s = state.g[key];
   if (key === "veg" && PALETTES[s.palette]) { s.palette = "vfresh"; s.cols = null; }
+  for (const f of ["palette", "base"]) if (s[f] && /^sv?:/.test(s[f]) && !styleById(s[f])) {      // saved style gone: back to the built-in one of that name
+    const nm = s[f].replace(/^sv?:/, ""), hit = Object.entries(key === "veg" ? VEG_PALETTES : PALETTES).find(([, p]) => p.name === nm);
+    if (hit) { s[f] = hit[0]; if (f === "palette") { s.cols = hit[1].cols.slice(); s.n = s.cols.length; s.con = 0; s.fromA = s.cols[0]; s.fromB = s.cols[s.cols.length - 1]; } }
+  }
   if (!styleById(s.palette) && !(s.cols && s.cols.length)) s.palette = key === "veg" ? "vfresh" : "light";
   document.querySelectorAll(`#${key}_mode button`).forEach(b => b.classList.toggle("on", b.dataset.mode === s.mode));
   $(key + "_faces").checked = s.faces;
@@ -934,7 +1080,7 @@ function syncCard(key) {
     $(`${key}_${k}Col`).value = s[k + "Col"];
     $(`${key}_${k}W`).value = s[k + "W"];
   }
-  if (key === "veg") { $("veg_treesOnly").checked = !!s.treesOnly; $("veg_opSub").textContent = s.opacity < 1 ? "Trees are drawn as copies while see-through" : ""; $("veg_opacity").value = s.opacity; $("veg_opacityVal").textContent = Math.round(s.opacity * 100) + " %"; }
+  if (key === "veg") { $("veg_opSub").textContent = s.opacity < 1 ? "Trees are drawn as copies while see-through" : ""; $("veg_opacity").value = s.opacity; $("veg_opacityVal").textContent = Math.round(s.opacity * 100) + " %"; }
   $(key + "_visible").checked = s.visible;
   if (s.fnItems) syncFn(key);
   const custom = s.mode === "custom", random = s.mode === "random";
@@ -950,7 +1096,15 @@ function syncCard(key) {
   const st = styleById(s.palette);
   $(key + "_palName").textContent = (st ? (st.name) : "Own colours") + (s.con ? " · more contrast" : "");
   $(key + "_fromA").value = s.fromA || "#c9b298"; $(key + "_fromB").value = s.fromB || "#9a9a9e";
-  $(key + "_useB").checked = !!s.useB; $(key + "_fromB").classList.toggle("dim", !s.useB);
+  // changed since a style was picked? then offer to save
+  const baseSt = styleById(s.base || s.palette), baseLen = baseSt ? baseSt.cols.length : 0;
+  const changed = !!baseSt && (s.palette === "own" || (s.con || 0) > 0 || (s.n && s.n !== baseLen));
+  for (const id of ["_chg", "_chg2"]) $(key + id).classList.toggle("hidden", !changed || s.mode !== "random");
+  if (changed) {
+    $(key + "_chgSub").textContent = `From "${baseSt.name}". Save over it, or type a new name.`;
+    if (document.activeElement !== $(key + "_stName") && !$(key + "_stName").value) $(key + "_stName").value = baseSt.name;
+  }
+  $(key + "_range").innerHTML = rangeCols(s.fromA || "#c9b298", s.fromB || "#9a9a9e", 7).map(c => `<i style="background:${c}"></i>`).join("");
   const cols = colsOf(s);
   $(key + "_prev").innerHTML = cols.map(c => `<i style="background:${c}"></i>`).join("");
   $(key + "_colBody").classList.toggle("hidden", !s.colOpen);
@@ -978,6 +1132,7 @@ function syncMaster() {
   $("pr_chips").classList.toggle("off", false);
 }
 function syncAbove() {
+  setTimeout(refreshSwatches);
   const a = state.above;
   $("ab_on").checked = a.on; $("ab_floor").textContent = a.floor; $("ab_col").value = a.col;
   document.querySelectorAll("#ab_quick button").forEach(b => b.classList.toggle("on", +b.dataset.f === a.floor));
@@ -1123,7 +1278,7 @@ function setVegGroups() {
   groups.veg = known ? groups.vegAll.filter(vegIsTree) : groups.vegAll.slice();
   groups.vegOther = known ? groups.vegAll.filter(p => !vegIsTree(p)) : [];
   groupsAll.veg = groups.veg.flatMap(p => vegKids.get(p) || [p]);
-  $("veg_count").textContent = known ? `${groups.veg.length} trees` + (groups.vegOther.length ? ` · ${groups.vegOther.length} areas/lines` : "") : `${groups.vegAll.length}`;
+  $("veg_count").textContent = `${groups.vegAll.length}`;
   const m = Object.keys(vegMarks).length;
   if ($("veg_markSub")) $("veg_markSub").textContent = m ? `${m} item${m > 1 ? "s" : ""} sorted by you` : "Select items in Forma, then mark them";
 }
@@ -1831,6 +1986,7 @@ function renderFnList(key) {
   list.innerHTML = ids.map(id => `
     <div class="row ${s.fnOn ? "" : "dim"}"><span class="lbl fnitem">${sw(`${key}_fi_${id.replace(/[^a-z0-9]/gi, "_")}`)}${esc(s.fnItems[id].name)}</span>
       <input type="color" id="${key}_fc_${id.replace(/[^a-z0-9]/gi, "_")}" value="${esc(s.fnItems[id].col)}"></div>`).join("");
+  enhanceColours();
   for (const id of ids) {
     const safe = id.replace(/[^a-z0-9]/gi, "_");
     $(`${key}_fi_${safe}`).checked = !!s.fnItems[id].on;
@@ -2297,6 +2453,7 @@ async function distCsv() {
 }
 
 function syncDist() {
+  setTimeout(refreshSwatches);
   const D = state.dist;
   $("ds_on").checked = D.on; $("ds_from").value = D.from; $("ds_to").value = D.to; $("ds_col").value = D.col;
   $("ds_base").checked = D.base; $("ds_grad").checked = D.grad; $("ds_farCol").value = D.farCol;
@@ -2359,20 +2516,28 @@ const PUPA_PRESETS = [
 ];
 function snapshot() {
   const g = JSON.parse(JSON.stringify(state.g));
-  for (const k in g) { delete g[k].open; delete g[k].fnOpen; }
-  return { g, tol: { ...state.tol } };
+  for (const k in g) { delete g[k].open; delete g[k].fnOpen; delete g[k].colOpen; }
+  return { g, tol: { ...state.tol }, on: state.on, selectable: state.selectable, sel: { ...state.sel }, ao: { ...state.ao },
+           above: { ...state.above }, dist: { ...state.dist, open: undefined } };
 }
 function applyPreset(p, name) {
-  for (const k of Object.keys(DEFAULTS)) state.g[k] = { ...JSON.parse(JSON.stringify(DEFAULTS[k])), ...JSON.parse(JSON.stringify(p.g?.[k] || {})), open: state.g[k].open, fnOpen: state.g[k].fnOpen };
+  for (const k of Object.keys(DEFAULTS)) state.g[k] = { ...JSON.parse(JSON.stringify(DEFAULTS[k])), ...JSON.parse(JSON.stringify(p.g?.[k] || {})), open: state.g[k].open, fnOpen: state.g[k].fnOpen, colOpen: state.g[k].colOpen };
+  state.g.veg.treesOnly = false;
   if (p.tol) state.tol = { ...state.tol, ...p.tol };
-  state.on = true;
+  if (p.sel) state.sel = { ...state.sel, ...p.sel };
+  if (p.ao) state.ao = { ...state.ao, ...p.ao };
+  if (p.above) state.above = { ...state.above, ...p.above };
+  if (p.dist) { const open = state.dist.open; state.dist = { ...state.dist, ...p.dist, open }; }
+  if (typeof p.selectable === "boolean") state.selectable = p.selectable;
+  state.on = typeof p.on === "boolean" ? p.on : true;
   state.preset = name;
-  LAYERS.forEach(l => syncCard(l.key)); syncMaster(); syncTol();
-  schedule("opt", "base", "veg", "sel");
+  LAYERS.forEach(l => syncCard(l.key)); syncMaster(); syncTol(); syncSel(); syncAo(); syncAbove(); syncDist();
+  if (!state.on) schedule("off", "opt", "base", "veg", "sel", "above", "dist");
+  else schedule("opt", "base", "veg", "sel", "above", "dist", "ao");
   renderPresets();
   status(`"${name}" applied.`);
 }
-let presetStore = { project: [], studio: [] };
+let presetStore = { project: [], studio: [] }, overPending = null;
 async function storageCtx(scope) { return scope === "studio" ? (await Forma.project.get()).hubId : undefined; }
 async function loadPresets(scope) {
   try {
@@ -2386,8 +2551,9 @@ async function savePresets(scope) {
   await Forma.extensions.storage.setObject({ key: PRESET_KEY, data: JSON.stringify({ presets: presetStore[scope] }), authcontext: await storageCtx(scope) });
 }
 function allPresets() {
+  const mine = new Set(presetStore.studio.map(p => p.name));
   return [
-    ...PUPA_PRESETS.map(p => ({ ...p, src: "pupa" })),
+    ...PUPA_PRESETS.filter(p => !mine.has(p.name)).map(p => ({ ...p, src: "pupa" })),
     ...presetStore.studio.map(p => ({ ...p, src: "studio" })),
     ...presetStore.project.map(p => ({ ...p, src: "project" })),
   ];
@@ -2398,10 +2564,22 @@ function renderPresets() {
     `<button data-i="${i}" class="${state.preset === p.name ? "on" : ""}" title="${p.src === "project" ? "This project" : "PUPA"}">${esc(p.name)}${p.src === "project" ? " ·P" : ""}</button>`).join("");
   document.querySelectorAll("#pr_chips button").forEach(b => b.onclick = () => { const p = list[+b.dataset.i]; applyPreset(p.p, p.name); });
   const own = list.filter(p => p.src !== "pupa");
+  const builtIn = new Set(PUPA_PRESETS.map(p => p.name));
   $("pr_sub").textContent = own.length ? `${own.length} saved` : "";
-  $("pr_list").innerHTML = own.map(p => `
-    <div class="row"><span class="lbl">${esc(p.name)} <span class="sub">${p.src === "project" ? "This project" : "PUPA"}${p.saved ? " · " + new Date(p.saved).toLocaleDateString("lt-LT") : ""}</span></span>
-      <button class="btn pr-del" data-src="${p.src}" data-name="${esc(p.name)}">Delete</button></div>`).join("");
+  $("pr_list").innerHTML = list.map(p => `
+    <div class="row"><span class="lbl">${esc(p.name)} <span class="sub">${p.src === "project" ? "This project" : p.src === "pupa" ? "PUPA, built in" : "PUPA"}${p.saved ? " · " + new Date(p.saved).toLocaleDateString("lt-LT") : ""}</span></span>
+      <span class="inline"><button class="btn pr-over" data-src="${p.src}" data-name="${esc(p.name)}">${overPending === p.src + "|" + p.name ? "Tap again" : "Save over"}</button>
+      ${p.src === "pupa" ? "" : `<button class="btn pr-del" data-src="${p.src}" data-name="${esc(p.name)}">${builtIn.has(p.name) && p.src === "studio" ? "Back to built in" : "Delete"}</button>`}</span></div>`).join("");
+  document.querySelectorAll("#pr_list .pr-over").forEach(b => b.onclick = async () => {
+    const scope = b.dataset.src === "pupa" ? "studio" : b.dataset.src, name = b.dataset.name, id = b.dataset.src + "|" + name;
+    if (overPending !== id) { overPending = id; renderPresets(); return; }         // second tap saves over
+    overPending = null;
+    await loadPresets(scope);
+    presetStore[scope] = presetStore[scope].filter(p => p.name !== name).concat([{ name, saved: Date.now(), p: snapshot() }]);
+    try { await savePresets(scope); state.preset = name; status(`"${name}" saved over with the current look and settings.`); }
+    catch (err) { status("Could not save: " + err.message); await loadPresets(scope); }
+    renderPresets();
+  });
   document.querySelectorAll("#pr_list .pr-del").forEach(b => b.onclick = async () => {
     const scope = b.dataset.src, name = b.dataset.name;
     presetStore[scope] = presetStore[scope].filter(p => p.name !== name);
@@ -2435,7 +2613,8 @@ async function flush() {
       status(`Updating ${LAYERS.find(l => l.key === k)?.title.toLowerCase() || k}…`);
       await applyLayer(k);
     }
-    if (keys.includes("ao") || keys.some(k => ["opt", "base"].includes(k)) && state.ao.on && !aoMeshIds.length) await applyAO();
+    // soft shadows go back on top after any graphics change, so they always sit over the newest drawing (cached: no new calculation)
+    if (keys.includes("ao") || (state.ao.on && keys.some(k => ["opt", "base", "veg", "off"].includes(k)))) await applyAO();
     if (keys.includes("above")) await applyAbove();
     if (!state.above.on) status("Up to date.");
     else if (!keys.includes("above")) status(status_above());
@@ -2469,18 +2648,19 @@ function renderStyles(key) {
   if (!box) return;
   const kind = kindOf(key);
   const own = styleStore.filter(x => (x.kind || "bld") === kind);
-  const list = [...Object.entries(kind === "veg" ? VEG_PALETTES : PALETTES).map(([id, p]) => ({ id, name: p.name, cols: p.cols, own: false })),
+  const ownNames = new Set(own.map(x => x.name)), builtNames = new Set(Object.values(kind === "veg" ? VEG_PALETTES : PALETTES).map(p => p.name));
+  const list = [...Object.entries(kind === "veg" ? VEG_PALETTES : PALETTES).filter(([, p]) => !ownNames.has(p.name)).map(([id, p]) => ({ id, name: p.name, cols: p.cols, own: false })),
                 ...own.map(x => ({ id: savedId(x), name: x.name, cols: x.cols, own: true }))];
   box.innerHTML = list.map(x => `<button data-id="${esc(x.id)}" class="${s.palette === x.id ? "on" : ""}">` +
     `<span class="sw" style="width:18px;border-radius:4px;background:linear-gradient(90deg,${x.cols.slice(0, 4).map(esc).join(",")})"></span>${esc(x.name)}</button>`).join("");
   box.querySelectorAll("button").forEach(b => b.onclick = () => {
     const x = list.find(y => y.id === b.dataset.id);
-    onLayerChange(key, { palette: x.id, cols: x.cols.slice(), n: x.cols.length, con: 0 });
+    onLayerChange(key, { palette: x.id, base: x.id, cols: x.cols.slice(), n: x.cols.length, con: 0, fromA: x.cols[0], fromB: x.cols[x.cols.length - 1] });
   });
   const mine = $(key + "_mine");
   mine.classList.toggle("hidden", !own.length);
   mine.innerHTML = own.map(x => `<div class="row"><span class="lbl">${esc(x.name)} <span class="sub">saved${x.saved ? " " + new Date(x.saved).toLocaleDateString("lt-LT") : ""}</span></span>
-    <button class="btn st-del" data-id="${esc(savedId(x))}">${delPending === savedId(x) ? "Tap again to delete" : "Delete"}</button></div>`).join("");
+    <button class="btn st-del" data-id="${esc(savedId(x))}">${delPending === savedId(x) ? "Tap again" : builtNames.has(x.name) ? "Back to built in" : "Delete"}</button></div>`).join("");
   mine.querySelectorAll(".st-del").forEach(b => b.onclick = async () => {
     const id = b.dataset.id, x = own.find(y => savedId(y) === id);
     if (delPending !== id) { delPending = id; renderStyles(key); return; }       // second tap deletes
@@ -2508,7 +2688,8 @@ async function saveStyle(key) {
   try { await storeStyles(); }
   catch (e) { await loadStyles(); LAYERS.forEach(l => renderStyles(l.key)); throw e; }
   $(key + "_stName").value = "";
-  onLayerChange(key, { palette: (kind === "veg" ? "sv:" : "s:") + name, cols: cols.slice(), n: cols.length, con: 0 });
+  const id = (kind === "veg" ? "sv:" : "s:") + name;
+  onLayerChange(key, { palette: id, base: id, cols: cols.slice(), n: cols.length, con: 0 });
   LAYERS.forEach(l => renderStyles(l.key));
   status(`"${name}" saved to PUPA styles.`);
 }
@@ -2534,15 +2715,15 @@ for (const { key } of LAYERS) {
   $(key + "_nPlus").onclick = () => nStep(1);
   $(key + "_con").oninput = e => { $(key + "_conVal").textContent = Math.round(e.target.value * 100) + " %"; };
   $(key + "_con").onchange = e => onLayerChange(key, "con", parseFloat(e.target.value));
-  $(key + "_fromA").onchange = e => onLayerChange(key, "fromA", e.target.value);
-  $(key + "_fromB").onchange = e => onLayerChange(key, { fromB: e.target.value, useB: true });
-  $(key + "_useB").onchange = e => onLayerChange(key, "useB", e.target.checked);
-  $(key + "_make").onclick = () => {
-    const s = state.g[key], n = colsOf(s).length;
-    const cols = makeFrom(s.fromA, s.useB ? s.fromB : null, n, Math.floor(Math.random() * 1e9));
-    onLayerChange(key, { cols, n: cols.length, con: 0, palette: "own" });
-  };
+  const makeRange = () => { const s = state.g[key], cols = rangeCols(s.fromA, s.fromB, 7); onLayerChange(key, { cols, n: 7, con: 0, palette: "own" }); };
+  $(key + "_fromA").onchange = e => { state.g[key].fromA = e.target.value; makeRange(); };
+  $(key + "_fromB").onchange = e => { state.g[key].fromB = e.target.value; makeRange(); };
   $(key + "_stSave").onclick = () => saveStyle(key).catch(err => status("Could not save: " + err.message));
+  $(key + "_stUndo").onclick = () => {                       // back to the style as it was picked
+    const st = styleById(state.g[key].base); if (!st) return;
+    $(key + "_stName").value = "";
+    onLayerChange(key, { palette: state.g[key].base, cols: st.cols.slice(), n: st.cols.length, con: 0, fromA: st.cols[0], fromB: st.cols[st.cols.length - 1] });
+  };
   $(key + "_shuffle").onclick = () => onLayerChange(key, "seed", Math.floor(Math.random() * 1e6));
   $(key + "_faces").onchange = e => onLayerChange(key, "faces", e.target.checked);
   $(key + "_faceCol").oninput = e => onLayerChange(key, "faceCol", e.target.value);
@@ -2601,38 +2782,6 @@ function markVeg(kind) {
   status(`${tops.size} item${tops.size > 1 ? "s" : ""} ${kind === "tree" ? "marked as trees" : kind ? "marked as areas/lines" : "set back to automatic"}.`);
   schedule("veg", "sel");
 }
-$("veg_report").onclick = async () => {
-  status("Reading the element tree…");
-  vegReportWanted = true;
-  const tree = await readTree();
-  vegReportWanted = false;
-  const lines = [`PUPA Forma vegetation report ${new Date().toISOString().slice(0, 16)}`,
-    `tagged vegetation: ${(await Forma.geometry.getPathsByCategory({ category: "vegetation" }).catch(() => [])).length}, panel: ${groups.veg.length} trees, ${groups.vegOther.length} areas/lines, element tree: ${tree ? tree.size + " elements" : "not readable"}`];
-  if (tree) {
-    const cats = {};
-    for (const x of tree.values()) cats[x.cat || "(none)"] = (cats[x.cat || "(none)"] || 0) + 1;
-    lines.push("categories: " + Object.entries(cats).map(([k, v]) => k + " " + v).join(", "));
-  }
-  const show = selPaths.length ? selPaths.slice(0, 15) : groups.vegOther.concat(groups.veg).slice(0, 8);
-  lines.push(selPaths.length ? "selected:" : "nothing selected, first vegetation items:");
-  for (const p of show) {
-    const x = tree?.get(p) || {};
-    let size = "", fp = "";
-    try { const tri = await ask(Forma.geometry.getTriangles({ path: p }), 15000); if (tri?.length) { const b = boxOf(tri); size = [b[3] - b[0], b[4] - b[1], b[5] - b[2]].map(v => v.toFixed(1)).join("x") + " m, " + tri.length / 9 + " tri"; } } catch {}
-    try { fp = (await ask(Forma.geometry.getFootprint({ path: p }), 15000))?.type || "none"; } catch { fp = "error"; }
-    const up = []; for (let i = p.lastIndexOf("/"); i > 0; i = p.lastIndexOf("/", i - 1)) { const y = tree?.get(p.slice(0, i)); up.push(y ? `${y.cat || "-"}/${y.name || "-"}` : "?"); }
-    const panel = groups.veg.includes(p) ? "tree" : groups.vegOther.includes(p) ? "area/line" : groups.vegAll.some(v => p.startsWith(v + "/")) ? "inside a vegetation item" : "NOT seen as vegetation";
-    lines.push(`- ${p} | category "${x.cat ?? "?"}" | name "${x.name ?? "?"}" | reps ${(x.reps || []).join("+") || "-"} | children ${x.kids ?? "?"} | footprint ${fp} | size ${size || "-"} | parents ${up.join(" < ") || "-"} | panel: ${panel}`);
-  }
-  $("veg_repText").value = lines.join("\n");
-  $("veg_repRow").classList.remove("hidden");
-  try { await navigator.clipboard.writeText(lines.join("\n")); status("Report copied. Paste it in the chat."); }
-  catch { status("Report ready below: select the text and copy it."); }
-};
-$("veg_markTree").onclick = () => markVeg("tree");
-$("veg_markArea").onclick = () => markVeg("area");
-$("veg_markClear").onclick = () => markVeg(null);
-$("veg_treesOnly").onchange = e => onLayerChange("veg", "treesOnly", e.target.checked);
 $("veg_opacity").oninput = e => { $("veg_opacityVal").textContent = Math.round(e.target.value * 100) + " %"; };
 $("veg_opacity").onchange = e => onLayerChange("veg", "opacity", parseFloat(e.target.value));
 const setTol = (field, v) => { state.tol[field] = v; syncTol(); schedule("opt", "base", "veg"); };
@@ -2654,7 +2803,7 @@ $("g_on").onchange = e => {
 };
 $("sel_on").onchange = e => { state.sel.on = e.target.checked; syncSel(); schedule("sel"); };
 $("sel_col").oninput = e => { state.sel.col = e.target.value; schedule("sel"); };
-function syncSel() { $("sel_on").checked = state.sel.on; $("sel_col").value = state.sel.col; $("sel_col").classList.toggle("dim", !state.sel.on); $("g_click").checked = state.selectable; $("g_auto").checked = state.auto; }
+function syncSel() { setTimeout(refreshSwatches); $("sel_on").checked = state.sel.on; $("sel_col").value = state.sel.col; $("sel_col").classList.toggle("dim", !state.sel.on); $("g_click").checked = state.selectable; $("g_auto").checked = state.auto; }
 $("g_click").onchange = e => { state.selectable = e.target.checked; syncCard("veg"); schedule("opt", "base", "veg", "sel"); };
 $("pr_saveBtn").onclick = async () => {
   const name = $("pr_name").value.trim();
@@ -2754,11 +2903,48 @@ function onModelEdit(e) {
 (Forma.udm?.subscribe ? Forma.udm.subscribe(onModelEdit, { debouncedPersistedOnly: true })
                       : Forma.proposal.subscribe(onModelEdit, { debouncedPersistedOnly: true })).catch(e => console.warn("no model updates", e));
 $("g_auto").onchange = e => { state.auto = e.target.checked; saveState(); };
+// PUPA defaults: a look saved for the whole studio (Forma hub); Reset goes back to it
+const DEF_KEY = "pupa-defaults-v1";
+let pupaDefault = null;
+async function loadDefault() {
+  try { const r = await Forma.extensions.storage.getTextObject({ key: DEF_KEY, authcontext: await storageCtx("studio") }); pupaDefault = r?.data ? JSON.parse(r.data) : null; }
+  catch (e) { pupaDefault = null; console.warn("defaults", e); }
+  $("def_sub").textContent = pupaDefault ? `Saved ${new Date(pupaDefault.saved).toLocaleDateString("lt-LT")}; Reset goes back to it` : "Not set: Reset uses the built-in look";
+}
+async function storeDefault(v) {
+  if (!(await Forma.getCanEditHub())) throw new Error("you need edit access to the PUPA hub");
+  await Forma.extensions.storage.setObject({ key: DEF_KEY, data: JSON.stringify(v), authcontext: await storageCtx("studio") });
+}
+$("def_save").onclick = async () => {
+  try { const v = { saved: Date.now(), g: snapshot().g }; await storeDefault(v); pupaDefault = v; await loadDefault(); status("Current look saved as the PUPA default."); }
+  catch (e) { status("Could not save: " + e.message); }
+};
+$("def_clear").onclick = async () => {
+  try { await storeDefault(null); pupaDefault = null; await loadDefault(); status("PUPA default removed: Reset uses the built-in look."); }
+  catch (e) { status("Could not change: " + e.message); }
+};
+loadDefault();
+loadSwatches();
+$("sw_head").onclick = () => { $("sw_body").classList.toggle("hidden"); $("sw_chev").classList.toggle("open"); };
+$("sw_save").onclick = async () => {
+  try {
+    if (!(await Forma.getCanEditHub())) throw new Error("you need edit access to the PUPA hub");
+    await Forma.extensions.storage.setObject({ key: SWATCH_KEY, data: JSON.stringify(swatches), authcontext: await storageCtx("studio") });
+    status("Colour choices saved for PUPA.");
+  } catch (e) { status("Could not save: " + e.message); }
+};
+$("sw_reset").onclick = () => {
+  swatches = Object.fromEntries(Object.entries(SWATCH_SETS).map(([k, v]) => [k, v.cols.slice()]));
+  renderSwatchSettings(); refreshSwatches();
+  status("Built-in colour choices back. Press Save for PUPA to keep them for everyone.");
+};
 $("btnReset").onclick = () => {
   state.g = JSON.parse(JSON.stringify(DEFAULTS));
+  if (pupaDefault?.g) for (const k of Object.keys(DEFAULTS)) state.g[k] = { ...state.g[k], ...JSON.parse(JSON.stringify(pupaDefault.g[k] || {})) };
   state.on = true; state.preset = null;
   LAYERS.forEach(l => syncCard(l.key)); syncMaster(); renderPresets();
-  schedule("opt", "base", "veg", "sel");
+  schedule("opt", "base", "veg", "sel", "ao");
+  status(pupaDefault ? "Back to the PUPA default." : "Back to the built-in look.");
 };
 
 // =====================================================================
@@ -2939,6 +3125,7 @@ function loadState() {
       for (const k of Object.keys(DEFAULTS)) { state.g[k].linesW = 0.1; state.g[k].outlineW = 0.3; }
     }
     if (typeof s.auto === "boolean") state.auto = s.auto;
+    state.g.veg.treesOnly = false;                     // option removed
     ["page", "tab", "scope"].forEach(k => { if (s[k]) state[k] = s[k]; });
   } catch {}
 }
