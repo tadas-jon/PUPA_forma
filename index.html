@@ -286,6 +286,7 @@
           <div class="row"><span class="lbl"></span><button class="btn" id="sw_save">Save for PUPA</button><button class="btn" id="sw_reset">Built-in</button></div></div>
         <div class="row"><span class="lbl">PUPA defaults <div class="sub" id="def_sub">Colours, lines and layer settings used by Reset, for the whole studio</div></span>
           <span class="inline"><button class="btn" id="def_save">Save current as default</button><button class="btn" id="def_clear">Built-in</button></span></div>
+        <div class="row"><span class="lbl">Speed <div class="sub">How long the last redraws took, step by step</div></span><button class="btn" id="btnTiming">Copy timing</button></div>
         <div class="row"><span class="lbl"></span><button class="btn" id="btnRefresh">Refresh geometry</button><button class="btn" id="btnReset">Reset</button></div>
       </div>
     </div>
@@ -432,10 +433,10 @@
 </div>
 
 <script type="module">
-// The panel's code is kept in parts (app-1.js ...) and joined here into one module.
-const parts = ["app-1.js?v=1d5c7724", "app-2.js?v=c56fbb87", "app-3.js?v=7ed6b089", "app-4.js?v=831db79f", "app-5.js?v=88876fda", "app-6.js?v=0582a906", "app-7.js?v=3b1997a5", "app-8.js?v=8d828b0f"];
+// The panel's code is kept in parts (app/1-....js ...) and joined here into one module.
+const parts = ["app/1-7bdadee8.js", "app/2-0c2489b3.js", "app/3-79e2aa9d.js", "app/4-04dfd139.js", "app/5-089f5afe.js", "app/6-84d934ec.js", "app/7-329f6ec2.js", "app/8-782c546b.js"];
 try {
-  const texts = await Promise.all(parts.map(async n => { const r = await fetch(n); if (!r.ok) throw new Error(n.split("?")[0] + ": " + r.status); return r.text(); }));
+  const texts = await Promise.all(parts.map(async n => { const r = await fetch(n); if (!r.ok) throw new Error(n + ": " + r.status); return r.text(); }));
   await import(URL.createObjectURL(new Blob([texts.join("")], { type: "text/javascript" })));
 } catch (e) {
   console.error(e);
