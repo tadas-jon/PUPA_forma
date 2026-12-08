@@ -247,7 +247,7 @@
             <div class="row"><span class="lbl"></span><button class="btn" id="fx_add">Add section type</button></div>
           </div>
         </div>
-        <div class="row"><span class="sub">Window tops stay 0.5 m below the next floor. Balconies: not on the ground floor, cores or within 1 m of a corner; not where a facade faces them within 6 m, an inside corner is closer than 6 m, or a roof lies right under them.</span></div>
+        <div class="row"><span class="sub">Window tops stay 0.5 m below the next floor. Windows and balconies are left out where the wall is too small for them, for example under a pitched roof. Walls leaning up to 15° get them too. Balconies: not on the ground floor, cores or within 1 m of a corner; not where a facade faces them within 6 m, an inside corner is closer than 6 m, or a roof lies right under them.</span></div>
       </div>
       </div>
     </div>
@@ -434,7 +434,7 @@
 
 <script type="module">
 // The panel's code is kept in parts (app/1-....js ...) and joined here into one module.
-const parts = ["app/1-7bdadee8.js", "app/2-0c2489b3.js", "app/3-79e2aa9d.js", "app/4-04dfd139.js", "app/5-089f5afe.js", "app/6-84d934ec.js", "app/7-329f6ec2.js", "app/8-782c546b.js"];
+const parts = ["app/1-7bdadee8.js", "app/2-0c2489b3.js", "app/3-79e2aa9d.js", "app/4-ca99cb88.js", "app/5-089f5afe.js", "app/6-bf6b8793.js", "app/7-329f6ec2.js", "app/8-782c546b.js"];
 try {
   const texts = await Promise.all(parts.map(async n => { const r = await fetch(n); if (!r.ok) throw new Error(n + ": " + r.status); return r.text(); }));
   await import(URL.createObjectURL(new Blob([texts.join("")], { type: "text/javascript" })));
