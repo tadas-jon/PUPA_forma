@@ -135,6 +135,9 @@
   .wells { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
   .wells input[type=color] { width: 20px; height: 20px; }
   .chips.left { justify-content: flex-start; }
+  #pr_chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  #pr_chips::-webkit-scrollbar { display: none; }
+  #pr_chips button { white-space: nowrap; flex: none; padding: 4px 9px; }
   .chip-x { margin-left: 4px; opacity: .5; }
   #pr_where { flex: none; max-width: 110px; }
   body { overflow-x: hidden; }
@@ -178,6 +181,69 @@
   h1 { font-size: 15px; margin-bottom: 8px; }
   .seg { margin-bottom: 8px; }
   .txt { min-width: 0; width: 0; flex: 1; font: inherit; border: 0; background: var(--fill); border-radius: 7px; padding: 6px 8px; }
+
+  /* ---- the simple window: grids of switches; a part that is on shows its colour and width; the colour opens the rest ---- */
+  #page-graphics .card { margin-bottom: 8px; }
+  .grid { padding: 2px 0 4px; }
+  .ghead, .lrow { display: grid; grid-template-columns: 17px minmax(46px, 1fr) 52px 86px 86px; column-gap: 3px; align-items: center; padding: 0 8px; }
+  .ghead.fxc, .lrow.fxc { grid-template-columns: 17px minmax(46px, 1fr) 68px 68px 68px; }
+  .ghead { font-size: 11px; color: var(--secondary); min-height: 22px; }
+  .lrow { min-height: 32px; border-top: .5px solid var(--sep); }
+  .lname { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lrow.offrow .lname, .lrow.offrow .cell { opacity: .35; }
+  .lrow.offrow .cell { pointer-events: none; }
+  .cell { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .cell .num { width: 34px; padding: 2px 1px; font-size: 11.5px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+  .cell .num::-webkit-inner-spin-button, .cell .num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .cell .l2 { display: flex; align-items: center; gap: 3px; }
+  .grid .lrow .switch { width: 28px; height: 17px; }
+  .grid .lrow .switch span::after { width: 13px; height: 13px; }
+  .grid .lrow .switch input:checked + span::after { transform: translateX(11px); }
+  .eye { width: 17px; height: 18px; border: 0; padding: 0; background: none; cursor: pointer; color: var(--label); display: flex; align-items: center; justify-content: center; }
+  .eye svg { width: 16px; height: 16px; }
+  .eye.off { color: #c7c7cc; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; flex: none; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.22), 0 1px 2px rgba(0,0,0,.08); }
+  .dot.open { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--accent); }
+  .cell .cbub .bubble, .cell .cbub input[type=color] { width: 18px; height: 18px; }
+  .det { background: #fafafc; }
+  .det > .seg { margin: 6px 8px; }
+  .det .row { min-height: 30px; }
+  .swrow { display: flex; gap: 7px; padding: 6px 10px; align-items: center; }
+  .swrow button { width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.2); flex: none; }
+  .swrow button.on { box-shadow: 0 0 0 2px #fafafc, 0 0 0 3.5px var(--accent); }
+  .swrow button.own { background: conic-gradient(#ff3b30, #ffcc00, #34c759, #5ac8fa, #007aff, #af52de, #ff3b30); position: relative; }
+  .swrow button.own::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; }
+  .ownwrap { position: relative; width: 0; height: 0; overflow: hidden; }
+  .ownwrap input { position: absolute; opacity: 0; pointer-events: none; }
+  /* ---- groups: a card per topic, buttons for its parts ---- */
+  .grp { padding: 6px 8px 8px; }
+  .ghd { display: flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 2px 5px; }
+  .ghd b { flex: 1; font-size: 13px; }
+  .ghd .eye { width: 26px; height: 24px; border-radius: 12px; }
+  .ghd .eye.act { background: var(--accent); color: #fff; }
+  .tgs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tgs .brk { flex-basis: 100%; height: 0; margin-top: -5px; }
+  .tg { display: inline-flex; align-items: center; background: var(--fill); border-radius: 13px; height: 26px; }
+  .tg .tgb { border: 0; background: none; font: inherit; font-size: 12px; padding: 0 10px; height: 100%; cursor: pointer; color: var(--label); border-radius: 13px; white-space: nowrap; }
+  .tg.on { background: var(--accent); }
+  .tg.on .tgb { color: #fff; }
+  .tg.on .tgb:not(:last-child) { padding-right: 6px; }
+  .tg .dot { margin-right: 4px; box-shadow: 0 0 0 1.5px #fff; }
+  .tg .dot.open { box-shadow: 0 0 0 1.5px #fff, 0 0 0 3.5px rgba(0,0,0,.45); }
+  .grp.offrow .ghd b, .grp.offrow .tgs, .grp.offrow .pop { opacity: .35; }
+  .grp.offrow .tgs, .grp.offrow .pop { pointer-events: none; }
+  .pop { margin: 8px 0 0; background: #f5f5f7; border-radius: 10px; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.1); padding: 3px 0; position: relative; }
+  .pop .row { min-height: 30px; }
+  .pop .swrow button.on { box-shadow: 0 0 0 2px #f5f5f7, 0 0 0 3.5px var(--accent); }
+  .grp > .det { margin: 8px -8px -8px; border-top: .5px solid var(--sep); }
+  .grp > .det:empty { display: none; }
+  .chips button.mk { box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); background: none; }
+  .chips button.mk.on { background: var(--accent); box-shadow: none; }
+  .icon { border: 0; background: var(--fill); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; flex: none; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .icon .chev { font-size: 15px; color: var(--secondary); }
+  .info { border: 0; background: var(--fill); color: var(--secondary); width: 16px; height: 16px; border-radius: 50%; font: italic 600 11px Georgia, serif; cursor: pointer; padding: 0; margin-left: 6px; text-transform: none; }
+  .foot.tucked { display: none; }
+  #status { margin: 0 4px 6px; }
 </style>
 </head>
 <body>
@@ -193,104 +259,73 @@
 
 <!-- ================= GRAPHICS ================= -->
 <div id="page-graphics">
-  <div class="section">
-    <div class="card">
-      <div class="row"><span class="lbl"><b>Custom graphics</b> <span class="sub">off = Forma's look</span></span>
-        <label class="switch"><input type="checkbox" id="g_on"><span></span></label></div>
-      <div class="row"><span class="lbl">Allow selecting buildings <div class="sub">Recolours Forma's own buildings, so they stay clickable</div></span>
-        <label class="switch"><input type="checkbox" id="g_click"><span></span></label></div>
-      <div class="row"><div class="chips left" id="pr_chips"></div></div>
-      <div class="row disclosure" id="pr_head"><span class="lbl">Save or manage presets <span class="sub" id="pr_sub"></span></span><span class="chev" id="pr_chev">›</span></div>
-      <div class="fnbody hidden" id="pr_body">
-        <div id="pr_list"></div>
-        <div class="row"><input type="text" id="pr_name" placeholder="Name for the current look" class="txt">
-          <select id="pr_where"><option value="studio">PUPA</option><option value="project">This project</option></select>
-          <button class="btn" id="pr_saveBtn">Save</button></div>
-      </div>
+  <div class="card">
+    <div class="row"><span class="lbl"><b>Style</b></span>
+      <label class="switch" title="Off: Forma's own look"><input type="checkbox" id="g_on"><span></span></label></div>
+    <div class="row"><div class="chips left" id="pr_chips"></div><button class="icon" id="pr_head" title="Save or manage looks"><span class="chev" id="pr_chev">›</span></button></div>
+    <div class="fnbody hidden" id="pr_body">
+      <div id="pr_list"></div>
+      <div class="row"><input type="text" id="pr_name" placeholder="Name" class="txt">
+        <select id="pr_where"><option value="studio">PUPA</option><option value="project">This project</option></select>
+        <button class="btn" id="pr_saveBtn">Save</button></div>
     </div>
+    <span class="hidden" id="pr_sub"></span>
   </div>
 
-  <div class="section">
-    <div class="card">
-      <div class="row disclosure" id="fx_head"><span class="lbl"><b>Special effects</b> <span class="sub" id="fx_sub">Off</span></span><span class="chev" id="fx_chev">›</span></div>
-      <div class="fnbody hidden" id="fx_body">
-      <div class="row"><span class="lbl disclosure" id="ao_open">Soft shadows <span class="chev" id="ao_chev">›</span><div class="sub">Darker near the ground and between buildings</div></span>
-        <label class="switch"><input type="checkbox" id="ao_on"><span></span></label></div>
-      <div class="hidden" id="ao_more">
-        <div class="row hidden" id="ao_row"><span class="lbl">Strength</span>
-          <div class="slider"><input type="range" id="ao_k" min="0.1" max="1" step="0.05"><span class="val" id="ao_kVal"></span></div></div>
-        <div class="row hidden" id="ao_layers"><span class="lbl">On</span>
-          <div class="chips"><button id="ao_opt">Proposal buildings</button><button id="ao_base">Base buildings</button></div></div>
-      </div>
-      <div class="row"><span class="lbl">Windows <div class="sub">In sections, from the bottom of each floor</div></span>
-        <label class="switch"><input type="checkbox" id="fx_win"><span></span></label></div>
-      <div class="row"><span class="lbl">Balconies <div class="sub">Every Nth window, away from corners, roofs and facing facades</div></span>
-        <label class="switch"><input type="checkbox" id="fx_bal"><span></span></label></div>
-      <div class="row disclosure hidden" id="fx_moreHead"><span class="lbl">Facade settings <div class="sub" id="fx_moreSub"></div></span><span class="chev" id="fx_moreChev">›</span></div>
+  <!-- one card per topic: proposal buildings, base buildings, vegetation. Buttons switch a part on; its colour shows next to it and opens the choices -->
+  <div id="cards"></div>
+
+  <!-- settings of shadows, windows and balconies: shown inside the settings of the building group that is open -->
+  <div class="hidden" id="fx_home">
+    <div id="fx_l2">
+      <div class="row hidden" id="ao_row"><span class="lbl">Shadow strength</span>
+        <div class="slider"><input type="range" id="ao_k" min="0.1" max="1" step="0.05"><span class="val" id="ao_kVal"></span></div></div>
+      <div class="row hidden" id="fx_tintRow" title="Window tint, from each facade's colour: left darker, right lighter"><span class="lbl">Window tint</span>
+        <div class="slider"><input type="range" id="fx_tint" min="-1" max="1" step="0.05"><span class="val" id="fx_tintVal"></span></div></div>
+      <div class="row hidden" id="fx_balRow" title="Balcony: length × depth, railing height (m)"><span class="lbl">Balcony size</span>
+        <span class="inline"><input type="number" class="num" id="fx_balL" min="0.5" step="0.1"><span class="unit">×</span><input type="number" class="num" id="fx_balD" min="0.5" step="0.1"><span class="unit">,</span><input type="number" class="num" id="fx_balH" min="0.1" step="0.1"><span class="unit">m</span></span></div>
+      <div class="row disclosure hidden" id="fx_moreHead"><span class="lbl">More</span><span class="chev" id="fx_moreChev">›</span></div>
       <div class="hidden" id="fx_more">
-        <div class="row hidden" id="fx_layers"><span class="lbl">On</span>
-          <div class="chips"><button id="fx_opt">Proposal</button><button id="fx_base">Base</button><button id="fx_gen">Generic</button></div></div>
-        <div class="row hidden" id="fx_tintRow"><span class="lbl">Window tint <div class="sub">From each facade's colour: left darker, right lighter</div></span>
-          <div class="slider"><input type="range" id="fx_tint" min="-1" max="1" step="0.05"><span class="val" id="fx_tintVal"></span></div></div>
-        <div class="row hidden" id="fx_varyRow"><span class="lbl">Vary per facade <div class="sub">Each facade gets its own strength around the tint</div></span>
+        <div class="row hidden" id="fx_varyRow" title="Each facade gets its own tint strength around the set one"><span class="lbl">Vary per facade</span>
           <span class="inline"><button class="btn" id="fx_tintShuffle">Shuffle</button><div class="slider"><input type="range" id="fx_vary" min="0" max="0.5" step="0.05" style="width:70px"><span class="val" id="fx_varyVal" style="min-width:36px"></span></div></span></div>
-        <div class="row hidden" id="fx_balRow"><span class="lbl">Balcony size <div class="sub">length × depth, railing height</div></span>
-          <span class="inline"><input type="number" class="num" id="fx_balL" min="0.5" step="0.1"><span class="unit">×</span><input type="number" class="num" id="fx_balD" min="0.5" step="0.1"><span class="unit">,</span><input type="number" class="num" id="fx_balH" min="0.1" step="0.1"><span class="unit">m</span></span></div>
-        <div class="row hidden" id="fx_randRow"><span class="lbl">Random balconies <div class="sub">Instead of every Nth window, same rate</div></span>
+        <div class="row hidden" id="fx_randRow" title="Instead of every Nth window, at the same rate"><span class="lbl">Random balconies</span>
           <span class="inline"><button class="btn" id="fx_balShuffle">Shuffle</button><label class="switch"><input type="checkbox" id="fx_rand"><span></span></label></span></div>
         <div id="fx_typesBox" class="hidden">
-          <div class="row disclosure" id="fx_typesHead"><span class="lbl">Section types <div class="sub" id="fx_typesSub"></div></span><span class="chev" id="fx_typesChev">›</span></div>
+          <div class="row disclosure" id="fx_typesHead" title="One type per building, spread at random. Facades are split where the floor plan divides units; elsewhere by section width."><span class="lbl">Section types <span class="src" id="fx_typesSub"></span></span><span class="chev" id="fx_typesChev">›</span></div>
           <div class="hidden" id="fx_typesBody">
-            <div class="row"><span class="sub" style="flex:1">One type per building, spread at random. Facades are split where the floor plan divides units; elsewhere by section width. Tap a type to change it.</span>
-              <button class="btn" id="fx_shuffle">Shuffle</button></div>
             <div id="fx_types"></div>
-            <div class="row"><span class="lbl"></span><button class="btn" id="fx_add">Add section type</button></div>
+            <div class="row"><span class="lbl"></span><button class="btn" id="fx_shuffle">Shuffle</button><button class="btn" id="fx_add">Add type</button></div>
           </div>
         </div>
-        <div class="row"><span class="sub">Window tops stay 0.5 m below the next floor. Windows and balconies are left out where the wall is too small for them, for example under a pitched roof. Walls leaning up to 15° get them too. Balconies: not on the ground floor, cores or within 1 m of a corner; not where a facade faces them within 6 m, an inside corner is closer than 6 m, or a roof lies right under them.</span></div>
       </div>
-      </div>
-    </div>
-    <div class="foot">Effects show only with Custom graphics on. Floors come from Forma's floor data; base buildings and plain masses use the floor height set in Analysis.</div>
-  </div>
-
-  <div class="section">
-    <div class="card">
-      <div class="row"><span class="lbl"><b>Camera</b> <div class="sub" id="cam_sub"></div></span>
-        <div class="seg mini" id="cam_seg"><button data-t="orthographic">Axo</button><button data-t="perspective">Perspective</button></div></div>
     </div>
   </div>
 
-  <div class="section">
-    <div class="section-head"><span>Layers</span><span class="count">tap a name for details</span></div>
-    <div id="cards"></div>
-  </div>
-
-  <div class="section">
-    <div class="card">
-      <div class="row disclosure" id="set_head"><span class="lbl">Settings</span><span class="chev" id="set_chev">›</span></div>
-      <div class="fnbody hidden" id="set_body">
-        <div class="row"><span class="lbl">Update after edits <div class="sub" id="g_autoSub"></div></span>
-          <label class="switch"><input type="checkbox" id="g_auto"><span></span></label></div>
-        <div id="g_selRows">
-          <div class="row"><span class="lbl">Show selection</span>
-            <span class="inline"><input type="color" id="sel_col"><label class="switch"><input type="checkbox" id="sel_on"><span></span></label></span></div>
-          <div id="sel_colRow"></div>
-        </div>
-        <div id="tolSection">
-          <div class="row"><span class="lbl">Outline: join gaps up to</span><span><input type="number" class="num" id="tol_gap" min="0" step="0.05"> m</span></div>
-          <div class="row"><span class="lbl">Outline: flat up to</span><span><input type="number" class="num" id="tol_angle" min="0.1" step="0.5"> °</span></div>
-        </div>
-        <div class="row disclosure" id="sw_head"><span class="lbl">Colour choices <div class="sub">The 7 colours offered for buildings, lines, vegetation and highlights</div></span><span class="chev" id="sw_chev">›</span></div>
-        <div class="hidden" id="sw_body"><div id="sw_list"></div>
-          <div class="row"><span class="lbl"></span><button class="btn" id="sw_save">Save for PUPA</button><button class="btn" id="sw_reset">Built-in</button></div></div>
-        <div class="row"><span class="lbl">PUPA defaults <div class="sub" id="def_sub">Colours, lines and layer settings used by Reset, for the whole studio</div></span>
-          <span class="inline"><button class="btn" id="def_save">Save current as default</button><button class="btn" id="def_clear">Built-in</button></span></div>
-        <div class="row"><span class="lbl">Speed <div class="sub">How long the last redraws took, step by step</div></span><button class="btn" id="btnTiming">Copy timing</button></div>
-        <div class="row"><span class="lbl"></span><button class="btn" id="btnRefresh">Refresh geometry</button><button class="btn" id="btnReset">Reset</button></div>
+  <div class="card">
+    <div class="row"><span class="lbl">Camera <span class="hidden" id="cam_sub"></span></span>
+      <div class="seg mini" id="cam_seg"><button data-t="orthographic">Axo</button><button data-t="perspective">Perspective</button></div></div>
+    <div class="row disclosure" id="set_head"><span class="lbl">Settings</span><span class="chev" id="set_chev">›</span></div>
+    <div class="fnbody hidden" id="set_body">
+      <div class="row" title="Redraws by itself when the model changes"><span class="lbl">Update after edits <span class="hidden" id="g_autoSub"></span></span>
+        <label class="switch"><input type="checkbox" id="g_auto"><span></span></label></div>
+      <div class="row" title="Recolours Forma's own buildings instead of drawing copies, so they stay clickable. Forma's thin lines stay."><span class="lbl">Keep buildings clickable</span>
+        <label class="switch"><input type="checkbox" id="g_click"><span></span></label></div>
+      <div id="g_selRows">
+        <div class="row"><span class="lbl">Show selection</span>
+          <span class="inline"><input type="color" id="sel_col"><label class="switch"><input type="checkbox" id="sel_on"><span></span></label></span></div>
+        <div id="sel_colRow"></div>
       </div>
+      <div id="tolSection">
+        <div class="row" title="Outline: gaps up to this are joined"><span class="lbl">Outline gaps</span><span><input type="number" class="num" id="tol_gap" min="0" step="0.05"> m</span></div>
+        <div class="row" title="Outline: faces within this angle count as one flat face"><span class="lbl">Outline flat</span><span><input type="number" class="num" id="tol_angle" min="0.1" step="0.5"> °</span></div>
+      </div>
+      <div class="row disclosure" id="sw_head" title="The 7 colours offered for buildings, lines, vegetation and highlights"><span class="lbl">Colour choices</span><span class="chev" id="sw_chev">›</span></div>
+      <div class="hidden" id="sw_body"><div id="sw_list"></div>
+        <div class="row"><span class="lbl"></span><button class="btn" id="sw_save">Save for PUPA</button><button class="btn" id="sw_reset">Built-in</button></div></div>
+      <div class="row" title="The look Reset goes back to, for the whole studio"><span class="lbl">PUPA default <span class="src" id="def_sub"></span></span>
+        <span class="inline"><button class="btn" id="def_save">Save current</button><button class="btn" id="def_clear">Built-in</button></span></div>
+      <div class="row"><span class="lbl"></span><button class="btn" id="btnTiming" title="Copies how long the last redraws took">Copy timing</button><button class="btn" id="btnRefresh">Refresh</button><button class="btn" id="btnReset">Reset</button></div>
     </div>
-    <div class="foot">View only: nothing is saved to the proposal. Closing the panel restores Forma's look.</div>
   </div>
 </div>
 
@@ -375,7 +410,6 @@
     <div class="foot">One cut level for the whole model: floors are counted from the lowest proposal building upwards, also through buildings standing on others. Unit outlines and functions come from Forma's floor plans; buildings without them get an outer wall only, and a proposal building without floor data counts as one floor. Generic models are cut at the same level as the proposal buildings. Windows, balconies and soft shadows are paused while the cut is on.</div>
   </div>
 
-  <div class="foot">Analysis works with any graphics, also with Custom graphics off. It updates after edits when "Update after edits" is on (Graphics page).</div>
 </div>
 
 <!-- ================= METRICS ================= -->
@@ -433,11 +467,18 @@
 </div>
 
 <script type="module">
-// The panel's code is kept in parts (app/1-....js ...) and joined here into one module.
-const parts = ["app/1-7bdadee8.js", "app/2-0c2489b3.js", "app/3-79e2aa9d.js", "app/4-ca99cb88.js", "app/5-089f5afe.js", "app/6-bf6b8793.js", "app/7-329f6ec2.js", "app/8-782c546b.js"];
+// The panel's code is kept in files under app/ and joined here into one module. A new version adds one file with the text
+// that changed and takes the rest as pieces of the files already there. cuts: file, from, to for each piece, in order.
+const files = ["app/1-7bdadee8.js", "app/2-0c2489b3.js", "app/3-79e2aa9d.js", "app/4-ca99cb88.js", "app/5-089f5afe.js", "app/6-bf6b8793.js", "app/7-329f6ec2.js", "app/8-782c546b.js", "app/d-7270d374.js"];
+const cuts = [0,0,33642,8,0,3789,0,34971,36384,0,36899,42714,8,3789,9231,0,48307,48308,1,0,3351,8,9231,9971,1,3351,5468,8,9971,12375,1,8561,9256,8,12375,12860,1,9548,13918,8,12860,12915,1,13942,16593,8,12915,13538,1,17091,31657,8,13538,14134,1,34788,34791,2,0,3573,8,14134,14191,2,3631,20136,8,14191,14515,2,20406,24994,8,14515,14714,2,25102,25105,3,0,26543,8,14714,14947,3,26726,46674,4,0,741,8,14947,15725,4,741,1642,8,15725,16943,4,1761,2888,8,16943,24421,4,6632,7050,8,24421,24501,4,7115,7712,8,24501,24865,4,7712,11383,8,24865,33143,4,14327,15171,8,33143,33321,4,15317,30640,5,0,28144,6,0,17655,8,33321,33593,6,17863,21688,8,33593,34430,6,22572,28142,8,34430,34502,6,28142,30972,8,34502,34935,6,31461,31562,7,0,798,8,34935,35398,7,1041,3751,8,35398,36567,7,4365,5696,8,36567,38053,7,7150,9456,8,38053,38114,7,9499,10360,8,38114,39749,7,12941,18507,7,18600,20091,8,39749,40165,7,22828,28583,8,40165,40259,7,28659,34024,8,40259,40364,7,34200,35804,8,40364,40454,7,36002,44419,8,40454,40603,7,44624,46045,8,40603,40616,7,46045,46697,8,40616,41360,7,46697,47174];
 try {
-  const texts = await Promise.all(parts.map(async n => { const r = await fetch(n); if (!r.ok) throw new Error(n + ": " + r.status); return r.text(); }));
-  await import(URL.createObjectURL(new Blob([texts.join("")], { type: "text/javascript" })));
+  const texts = await Promise.all(files.map(async n => { const r = await fetch(n); if (!r.ok) throw new Error(n + ": " + r.status); return r.text(); }));
+  let code = "";
+  for (let i = 0; i < cuts.length; i += 3) code += texts[cuts[i]].slice(cuts[i + 1], cuts[i + 2]);
+  let h = 2166136261;
+  for (let i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); }
+  if (code.length !== 301645 || (h >>> 0) !== 797870640) throw new Error("the parts do not fit together. Reload the page in a minute");
+  await import(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
 } catch (e) {
   console.error(e);
   document.getElementById("status").textContent = "Could not load the panel: " + (e.message || e);
