@@ -364,7 +364,7 @@ async function gisReload() {
 // ---------- the panel ----------
 let gisCatOpen = false, gisCatQuery = "";
 let gisAddOpen = (() => { try { return !!localStorage.getItem("pupa-gis-addopen"); } catch { return false; } })();   // Add: closed unless opened before
-const fold = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const fold = t => String(t || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
 // layers and groups of every source whose name holds all the words of the search (accents ignored)
 function gisCatSearchRows() {
   const words = fold(gisCatQuery).split(/\s+/).filter(Boolean), out = []; let n = 0, loading = 0;
