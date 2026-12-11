@@ -201,7 +201,7 @@
   .grid .lrow .switch input:checked + span::after { transform: translateX(11px); }
   .eye { width: 17px; height: 18px; border: 0; padding: 0; background: none; cursor: pointer; color: var(--label); display: flex; align-items: center; justify-content: center; }
   .eye svg { width: 16px; height: 16px; }
-  .eye.off { color: #c7c7cc; }
+  .eye.shut { color: #c7c7cc; }
   .dot { width: 18px; height: 18px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; flex: none; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.22), 0 1px 2px rgba(0,0,0,.08); }
   .dot.open { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--accent); }
   .cell .cbub .bubble, .cell .cbub input[type=color] { width: 18px; height: 18px; }
@@ -230,6 +230,10 @@
   .tg.on .tgb:not(:last-child) { padding-right: 6px; }
   .tg .dot { margin-right: 4px; box-shadow: 0 0 0 1.5px #fff; }
   .tg .dot.open { box-shadow: 0 0 0 1.5px #fff, 0 0 0 3.5px rgba(0,0,0,.45); }
+  .grp > .row.inl { padding: 6px 2px 0; min-height: 26px; }
+  .grp > .row.inl .slider input[type=range] { width: 150px; }
+  .grp > .row.inl.faint { opacity: .5; }
+  .grp.offrow > .row.inl { opacity: .35; pointer-events: none; }
   .grp.offrow .ghd b, .grp.offrow .tgs, .grp.offrow .pop { opacity: .35; }
   .grp.offrow .tgs, .grp.offrow .pop { pointer-events: none; }
   .pop { margin: 8px 0 0; background: #f5f5f7; border-radius: 10px; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.1); padding: 3px 0; position: relative; }
@@ -244,7 +248,321 @@
   .info { border: 0; background: var(--fill); color: var(--secondary); width: 16px; height: 16px; border-radius: 50%; font: italic 600 11px Georgia, serif; cursor: pointer; padding: 0; margin-left: 6px; text-transform: none; }
   .foot.tucked { display: none; }
   #status { margin: 0 4px 6px; }
+  /* ---- GIS layers ---- */
+  #gis_sec .grp { margin-bottom: 8px; }
+  .gsrc .ghd { padding-bottom: 0; }
+  .gsrc .ghd .chev { font-size: 15px; cursor: pointer; width: 14px; text-align: center; }
+  .gtog { cursor: pointer; }
+  .gtree { margin: 6px -8px 0; border-top: .5px solid var(--sep); }
+  .gl { display: flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 8px; border-top: .5px solid var(--sep); }
+  .gl:first-child { border-top: 0; }
+  .gl .gln { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .gl.grow .gln { font-weight: 600; }
+  .gl .chev { font-size: 13px; width: 8px; }
+  .gl .icon { width: 22px; height: 22px; font-size: 12px; }
+  .gl .icon:disabled { opacity: .3; cursor: default; }
+  .gsw { width: 12px; height: 12px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.2); }
+  .gerr { color: #fff; background: #ff3b30; border-radius: 8px; font-weight: 700; font-size: 10px; padding: 0 5px; cursor: help; }
+  .gerrt { color: #c4001a; white-space: normal !important; }
+  .gsnap { font-size: 10px; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 0 4px; }
+  .gdet { background: #f5f5f7; border-top: .5px solid var(--sep); padding: 2px 0; }
+  .gdet .row { min-height: 28px; }
+  .gdet .swrow button.on { box-shadow: 0 0 0 2px #f5f5f7, 0 0 0 3.5px var(--accent); }
+  .gfoot { display: flex; align-items: center; gap: 6px; margin: 0 -8px -8px; padding: 5px 8px; border-top: .5px solid var(--sep); font-size: 11px; }
+  .gfoot .src { flex: 1; min-width: 0; }
+  .gfoot select { font-size: 11px; }
+  #gis_prChips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #gis_prChips button { white-space: nowrap; flex: none; }
+  .gsrc { margin-bottom: 6px !important; padding-top: 4px; padding-bottom: 4px; }
+  .gsrc .ghd { min-height: 26px; padding-bottom: 0; }
+  .gsrc .ghd b { font-weight: 500; }
+  .gsrc .ghd b .chev, .gcathead .chev { font-size: 14px; width: 10px; }
+  .gcathead { cursor: pointer; margin-top: 10px; }
+  .gpick { width: 24px; height: 24px; border-radius: 12px; border: 0; padding: 0; background: rgba(0,122,255,.12); color: var(--accent); cursor: pointer; flex: none; display: flex; align-items: center; justify-content: center; }
+  .gpick svg { width: 14px; height: 14px; }
+  #gis_my { position: relative; margin: 4px -8px -8px; border-top: .5px solid var(--sep); }
+  .myrow { gap: 3px; }
+  .myrow .gln { padding-left: 2px; }
+  .myrow.dimrow .gln, .myrow.dimrow .gsw { opacity: .4; }
+  .myrow.drag { opacity: .35; }
+  .myrow.dropin { background: rgba(0,122,255,.12); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .ghand { width: 16px; height: 24px; display: flex; align-items: center; justify-content: center; color: #c7c7cc; cursor: grab; touch-action: none; flex: none; }
+  .ghand svg { width: 14px; height: 14px; }
+  .gind { position: absolute; right: 8px; height: 2px; background: var(--accent); border-radius: 1px; display: none; pointer-events: none; z-index: 3; }
+  .gx { border: 0; background: none; color: #c7c7cc; font-size: 16px; line-height: 1; width: 20px; height: 22px; cursor: pointer; flex: none; padding: 0; }
+  .gx:hover { color: #ff3b30; }
+  .gren { height: 24px; padding: 2px 6px; }
+  .gmyfoot { display: flex; justify-content: space-between; gap: 6px; padding: 5px 8px; border-top: .5px solid var(--sep); }
+  .gempty { min-height: 24px; font-size: 11px; }
+  .gl .gln.plain { cursor: default; }
+  /* groups in My layers: tinted header with a bar, guide lines down the side of what is inside */
+  #gis_my .myrow.grow { background: #eef3fb; box-shadow: inset 3px 0 0 var(--accent); min-height: 32px; }
+  #gis_my .myrow.grow .gln { font-weight: 700; }
+  #gis_my .myrow.grow.kid { background: #f5f8fd; box-shadow: inset 3px 0 0 #9cc3f5; }
+  #gis_my .myrow.kid { background-image: repeating-linear-gradient(to right, transparent 0 9px, #c9d9ee 9px 11px, transparent 11px 16px); background-size: calc(var(--d) * 16px) 100%; background-repeat: no-repeat; }
+  #gis_my .myrow.grow.kid { background-image: repeating-linear-gradient(to right, transparent 0 9px, #c9d9ee 9px 11px, transparent 11px 16px), linear-gradient(#f5f8fd, #f5f8fd); background-size: calc(var(--d) * 16px) 100%, 100% 100%; }
+  .gallbar .row { min-height: 30px; }
+  /* catalogue: maps as cards, groups tinted with a bar, subgroups lighter, guide lines for depth, clear rows */
+  .gcathead { font-size: 13px; font-weight: 700; color: var(--label, #1c1c1e); text-transform: none; letter-spacing: 0; margin: 14px 4px 6px; }
+  #gis_cat .gsrc { padding-top: 6px; padding-bottom: 6px; border: 1px solid transparent; }
+  #gis_cat .gsrc .ghd b { font-size: 14px; font-weight: 600; }
+  #gis_cat .gsrc.isopen { border-color: #b9d3f5; box-shadow: 0 1px 6px rgba(0,122,255,.10); }
+  #gis_cat .gsrc.isopen .ghd b { color: var(--accent); }
+  #gis_cat .gtree { margin-top: 8px; border-top: 1px solid #d1d1d6; }
+  #gis_cat .catrow { min-height: 30px; border-top: 1px solid #e5e5ea; }
+  #gis_cat .catrow.grow { background: #eef3fb; box-shadow: inset 3px 0 0 var(--accent); }
+  #gis_cat .catrow.grow .gln { font-weight: 700; font-size: 13px; }
+  #gis_cat .catrow.grow.kid { background-color: #f6f9fd; box-shadow: inset 3px 0 0 #9cc3f5; }
+  #gis_cat .catrow.grow.kid .gln { font-weight: 600; }
+  #gis_cat .catrow.kid { background-image: repeating-linear-gradient(to right, transparent 0 9px, #c9d9ee 9px 11px, transparent 11px 16px); background-size: calc(var(--d) * 16px) 100%; background-repeat: no-repeat; }
+  #gis_cat .catleaf .gln { font-size: 13px; }
+  #gis_cat .catleaf:hover { background-color: #f7f7f9; }
+  #gis_cat .catleaf.picked .gln { color: #1d7a36; }
+  #gis_cat .catrow .src { font-weight: 400; }
+  .switch.part input:checked + span { opacity: .55; }
+  /* row controls in My layers: Map | Shapes and the snapping toggle */
+  .gmini { display: inline-flex; flex: none; background: #e9e9ee; border-radius: 6px; padding: 1px; }
+  .gmini button { border: 0; background: none; font: 500 10.5px/1 inherit; color: var(--secondary); padding: 4px 5px; border-radius: 5px; cursor: pointer; }
+  .gmini button.on { background: #fff; color: #1c1c1e; box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.1); font-weight: 600; }
+  .gmini.mixed { box-shadow: inset 0 0 0 1px #c7c7cc; }
+  .gsnapb { flex: none; width: 24px; height: 22px; border: 0; border-radius: 6px; background: #e9e9ee; color: #8e8e93; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .gsnapb svg { width: 14px; height: 14px; }
+  .gsnapb.on { background: var(--accent); color: #fff; }
+  .gsnapb.some { background: rgba(0,122,255,.25); color: var(--accent); }
+  .gsnapb:disabled { opacity: .5; }
+  .gsnapb.busy { animation: gpulse 1s ease-in-out infinite; }
+  @keyframes gpulse { 50% { opacity: .45; } }
+  /* groups stand out: a folder mark, a stronger tint for top groups, a space above each top group, the block inside tinted */
+  .gfold { width: 16px; height: 16px; flex: none; color: #5b9bf0; cursor: pointer; display: flex; }
+  .gfold svg { width: 16px; height: 16px; }
+  #gis_my .myrow.grow.gtop { background: #dfeafb; box-shadow: inset 4px 0 0 var(--accent); min-height: 34px; border-top: 6px solid #fff; }
+  #gis_my .myrow.grow.gtop .gln { font-size: 14px; }
+  #gis_my .myrow.grow.kid .gfold { color: #8fb8f2; }
+  #gis_my .myrow.kid:not(.grow) { background-color: #fafcff; }
+  /* GIS info: grouped by layer */
+  .gigroup { border-top: 1px solid #d1d1d6; padding: 2px 0; }
+  .gigroup > summary { cursor: pointer; padding: 6px 2px; list-style: none; display: flex; align-items: baseline; gap: 6px; }
+  .gigroup > summary::-webkit-details-marker { display: none; }
+  .gigroup > summary::before { content: "›"; color: var(--secondary); transition: transform .15s; display: inline-block; }
+  .gigroup[open] > summary::before { transform: rotate(90deg); }
+  .gigroup > summary .src { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .gigroup > summary b { min-width: 0; overflow-wrap: anywhere; }
+  .gicount { background: #e9e9ee; border-radius: 8px; padding: 0 6px; font-size: 11px; color: var(--secondary); }
+  .gigroup .gires { margin-left: 12px; }
+  .goffs { display: inline-flex; gap: 6px; }
+  .goff { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #c7c7cc; background: #fff; border-radius: 12px; padding: 1px 8px 1px 3px; }
+  .goff.on { border-color: var(--accent); background: #e8f1ff; }
+  .goff .gotg { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #c7c7cc; background: #fff; padding: 0; cursor: pointer; flex: none; }
+  .goff.on .gotg { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 2.5px #fff; }
+  .goffrow { justify-content: flex-end; gap: 8px; }
+  .goff input.num { width: 54px; text-align: right; border: none; background: transparent; padding: 1px 0; font-size: 12px; }
+  .goff .unit { font-size: 12px; color: var(--secondary); }
+  .giasp { display: flex; align-items: flex-start; overflow-wrap: anywhere; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 0; }
+  .gisw { width: 12px; height: 12px; border-radius: 3px; border: .5px solid rgba(0,0,0,.25); flex: none; }
+  .giall > summary { cursor: pointer; font-size: 11px; color: var(--secondary); padding: 2px 0; }
+  .giall[open] > summary { color: var(--accent); }
+  #gis_infowin { display: none; }
+  html.gisinfo body > * { display: none !important; }
+  html.gisinfo body > #gis_infowin { display: block !important; padding: 4px 6px 20px; }
+  /* Site metrics: its own window (?view=sitemetrics), or in the Metrics page when there is no floating window */
+  html.smwin body > * { display: none !important; }
+  html.smwin body > #sm_win { display: block !important; padding: 6px 8px 20px; }
+  .smhead { display: flex; align-items: center; justify-content: space-between; margin: 2px 2px 8px; font-size: 15px; }
+  .smbtns { display: flex; gap: 6px; }
+  .smcard { margin-bottom: 8px; }
+  .smcard .smsites { padding: 0 12px 8px; }
+  .smstatus { font-size: 11px; color: var(--secondary); margin: 0 4px 6px; min-height: 14px; }
+  .smstatus.busy { color: var(--accent); }
+  .smtab { margin-bottom: 8px; overflow-x: auto; }
+  .smtab table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .smtab th { font-weight: 600; text-align: right; padding: 6px 8px; border-bottom: .5px solid var(--sep); white-space: nowrap; }
+  .smtab td { text-align: right; padding: 5px 8px; border-bottom: .5px solid var(--sep); vertical-align: top; white-space: nowrap; }
+  .smtab td.smlbl { text-align: left; white-space: normal; cursor: help; min-width: 120px; }
+  .smtab tr:last-child td { border-bottom: 0; }
+  .smsub { font-size: 10px; color: var(--secondary); white-space: normal; }
+  .smtab td.smbad, .smtab td.smbad .smsub { color: #d70015; }
+  .smmuted { color: var(--secondary); font-size: 11px; }
+  .smfn { width: 100%; border-collapse: collapse; font-size: 12px; margin: 0 0 4px; }
+  .smfn td { padding: 4px 12px; border-top: .5px solid var(--sep); }
+  .smfn td:nth-child(2) { text-align: right; white-space: nowrap; }
+  .smfn td:nth-child(3) { text-align: right; width: 1%; }
+  .smfn select { font: inherit; font-size: 11px; }
+  .smdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  #sm_inline { margin-bottom: 12px; }
+  .smfrom button { font-size: 11px; padding: 3px 8px; }
+  .smfrom button:disabled { opacity: .35; cursor: default; }
+  .smsrc { display: inline-block; font-size: 9px; font-weight: 700; border-radius: 4px; padding: 0 3px; margin-right: 4px; background: rgba(0,0,0,.12); }
+  .giwhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; position: sticky; top: 0; background: var(--bg, #f2f2f7); padding: 8px 0; z-index: 2; }
+  .giwhead b { flex: 1 1 100%; }
+  .giwhead .src { flex: 1; }
+  #gis_infoAll { padding: 3px 8px; }
+  .gcsearch { margin: 0 0 8px; }
+  .gcsearch input { width: 100%; box-sizing: border-box; }
+  .gsearch .gln .src { margin-left: 4px; }
+  .gstep { gap: 3px; }
+  .gstep .icon { width: 22px; height: 22px; font-size: 15px; line-height: 1; }
+  .gpick.got { background: rgba(52,199,89,.14); color: var(--green); cursor: pointer; }
+  .gpick.got:hover { background: rgba(255,59,48,.14); color: #ff3b30; }
+  #gis_reload { width: 22px; height: 22px; font-size: 14px; }
+  .gallbar .inline .btn, #gis_my .gdet .inline .btn { padding: 3px 8px; }
+  .gask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; background: #fff4f4; border-top: .5px solid var(--sep); font-size: 12px; }
+  .gask span { flex: 1 1 100%; }
+  .btn.danger { background: #ff3b30; color: #fff; }
+  .gishead { display: flex; align-items: center; gap: 8px; }
+  .gishead .count { margin-left: auto; }
+  .gishead .switch { transform: scale(.8); transform-origin: right center; }
+  #gis_sec.gisoff #gis_myCard { opacity: .5; }
+  #gis_infoBtn { margin-left: 8px; }
+  #gis_infoBtn.on { background: var(--accent); color: #fff; }
+  #gis_slBtn { margin-left: auto; }
+  #gis_slBtn.on { background: var(--accent); color: #fff; }
+  #gis_info { max-height: 70vh; overflow-y: auto; }
+  #gis_info .ghd { position: sticky; top: -8px; background: #fff; z-index: 2; gap: 6px; }
+  #gis_info .ghd .src { flex: 1; }
+  .gitopic { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--secondary); margin: 10px 0 2px; letter-spacing: .02em; }
+  .giname { font-weight: 600; margin: 6px 0 2px; }
+  .gilayer { font-size: 12px; color: var(--accent); margin: 4px 0 1px; }
+  .gires { border-top: .5px solid var(--sep); padding: 2px 0 4px; }
+  .girow { display: flex; gap: 8px; font-size: 12px; line-height: 1.35; padding: 1px 0; }
+  .gik { color: var(--secondary); width: 42%; flex: none; overflow-wrap: anywhere; }
+  .giv { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .gcls { max-height: 230px; overflow-y: auto; padding: 2px 0; }
+  .gcl { display: flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 8px; }
+  .gcll { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  .cdot { position: relative; width: 16px; height: 16px; border-radius: 4px; flex: none; cursor: pointer; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25); overflow: hidden; }
+  .cdot.ring { background: #fff; border: 3px solid #c7c7cc; box-shadow: none; box-sizing: border-box; }
+  .cdot.none:not(.ring) { background: repeating-linear-gradient(45deg, #fff 0 3px, #e5e5ea 3px 6px) !important; }
+  .cdot.ring.none { border-style: dashed; }
+  .cdot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
+  #gis_my .gdet { margin-right: 0; border-left: 2px solid var(--sep); }
+  #gis_my .gdet .gfoot { margin: 0; }
+  #page-land .grp { margin-bottom: 8px; }
+  #page-land .ghd .switch { transform: scale(.8); transform-origin: right center; }
+  #page-land .ghd b[data-act], #page-land .ghd .chev[data-act] { cursor: pointer; }
+  #page-land .ghd .src { color: var(--secondary); font-size: 11px; white-space: nowrap; }
+  #page-land .gl select { max-width: 150px; }
+  #page-land .gl .num, #page-land .gdet .num { width: 50px; }
+  #ld_plan { display: block; width: 100%; height: 300px; border-radius: 10px; margin-top: 4px; cursor: grab; touch-action: none; outline: none; }
+  /* the list (main window) */
+  #ld_items.tree { padding: 4px 0; }
+  .lrow { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px 0 8px; border-radius: 8px; margin: 0 4px; }
+  .lrow b { flex: 1; min-width: 0; font-weight: 500; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .lrow.g b { font-weight: 600; }
+  .lrow .src { color: var(--secondary); font-size: 11px; white-space: nowrap; }
+  .lrow .grip { cursor: grab; color: #c7c7cc; width: 12px; flex: none; touch-action: none; user-select: none; font-size: 12px; }
+  .lrow .chev { width: 14px; flex: none; display: inline-block; text-align: center; color: var(--secondary); cursor: pointer; transition: transform .15s; }
+  .lrow .chev.open { transform: rotate(90deg); }
+  .lrow .chev.none { visibility: hidden; }
+  .lrow.d1 { padding-left: 26px; }
+  .lrow.p { padding-left: 30px; min-height: 26px; }
+  .lrow.p.d1 { padding-left: 48px; }
+  .lrow.p b { font-size: 12px; font-weight: 400; }
+  .lrow.cur { background: rgba(0,122,255,.06); }
+  .lrow.sel { background: rgba(0,122,255,.14); }
+  .lrow.sel > b { color: #007aff; }
+  .lrow.offrow b, .lrow.offrow .src { opacity: .45; }
+  .lrow .eye, .lrow .icon { flex: none; }
+  .lrow.drag { opacity: .5; }
+  .lrow.dropA { box-shadow: inset 0 2px 0 #007aff; }
+  .lrow.dropB { box-shadow: inset 0 -2px 0 #007aff; }
+  .lrow.dropIn { background: rgba(0,122,255,.18); }
+  #ld_add .grpb, #ld_addGrp { border: 1px dashed #c7c7cc; background: transparent; }
+  /* Edit elements: tools to add new elements (grey) and to add to the chosen one (blue) */
+  .ptools { display: flex; flex-direction: column; gap: 4px; padding: 0 2px 6px; }
+  .ptools .trow { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px; }
+  .ptools .trow .lbl { font-size: 11px; color: var(--secondary); min-width: 34px; margin-right: 2px; }
+  .ptools .trow .lbl b { color: var(--label, #1c1c1e); font-weight: 600; }
+  .ptools button { font-size: 11px; padding: 3px 9px; border-radius: 12px; border: 0; background: #e9e9ee; color: #1c1c1e; cursor: pointer; }
+  .ptools .trow.add { background: rgba(0,122,255,.07); border-radius: 10px; padding: 4px 6px; }
+  .ptools button.add { background: #fff; color: #007aff; box-shadow: inset 0 0 0 1px rgba(0,122,255,.35); }
+  .ptools button:disabled { opacity: .4; }
+  .pwrap { display: block; }
+  #ld_props .psec { margin: 8px 0 0; box-shadow: inset 0 0 0 1px var(--sep, #e5e5ea); }
+  #ld_props .psec.under { opacity: .92; }
+  #ld_props .psec .ghd .txt.nm { flex: 1; font-weight: 600; min-width: 60px; background: transparent; border-color: transparent; font-size: 14px; padding-left: 2px; }
+  #ld_props .psec .ghd .txt.nm:hover, #ld_props .psec .ghd .txt.nm:focus { background: var(--fill, #f2f2f7); }
+  #ld_props .psec .ghd .src { color: var(--secondary); font-size: 11px; white-space: nowrap; }
+  #ld_props .psec .ghd .icon.on { background: var(--accent); color: #fff; }
+  #ld_props .chips.lines button { font-size: 11px; padding: 2px 8px; }
+  #ld_props .chips button.add { color: #007aff; }
+  #ld_props .sub { color: var(--secondary); font-size: 11px; margin: 0 4px 0 2px; }
+  #ld_planHead .src { cursor: help; border: 1px solid #c7c7cc; border-radius: 50%; width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; flex: none; margin-right: auto; }
+  #ld_planCard .ghd .btn.on { background: var(--accent); color: #fff; }
+  #ld_planHead { cursor: pointer; }
+  #ld_pent { font-size: 9px; letter-spacing: 1px; color: #8e8e93; }
+  #ld_pent.on { color: #007aff; background: rgba(0,122,255,.1); }
+  #ld_planHead .chev { display: inline-block; transition: transform .15s; }
+  #ld_planCard:not(.shut) #ld_planHead .chev { transform: rotate(90deg); }
+  #ld_planCard.shut .pwrap, #ld_planCard.shut .ptools { display: none; }
+  #page-land .btn[data-k="primary"] { background: var(--accent); color: #fff; }
+  #page-land .ghd .grip { cursor: grab; color: #c7c7cc; width: 14px; flex: none; touch-action: none; user-select: none; font-size: 12px; }
+  #page-land .card.drag { box-shadow: 0 6px 20px rgba(0,0,0,.18); position: relative; z-index: 5; }
+  #page-land .chips.lines { padding: 0 2px 4px 22px; gap: 4px; }
+  #page-land .gl .txt.nm { flex: 1; min-width: 60px; max-width: 130px; font-size: 12px; padding: 2px 6px; height: 24px; }
+  #page-land .ghd .txt.nm { flex: 1; font-weight: 600; }
+  #page-land .chips.lines button { font-size: 11px; padding: 2px 7px; }
+  #page-land > .card:first-child .ghd .btn { margin-left: auto; }
+  body.planview { padding: 6px; }
+  body.planview h1, body.planview #mainSeg, body.planview #status, body.planview [id^="page-"]:not(#page-land), body.planview #page-land > :not(#ld_planCard) { display: none !important; }
+  body.planview #page-land, body.planview #ld_planCard { display: block !important; margin: 0; }
+  body.planview #ld_planCard { display: flex !important; flex-direction: column; height: calc(100vh - 12px); box-sizing: border-box; }
+  body.planview .pwrap { display: flex; gap: 8px; flex: 1; min-height: 0; }
+  body.planview .pcan { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  body.planview #ld_plan { display: block !important; flex: 1; height: auto; min-height: 200px; }
+  body.planview #ld_props { width: 300px; flex: none; overflow-y: auto; }
+  body.planview #ld_props .psec:first-child { margin-top: 0; }
+  @media (max-width: 640px) { body.planview .pwrap { flex-direction: column; } body.planview #ld_props { width: auto; max-height: 45vh; } }
+  .pstatus { display: none; }
+  .psel { font-size: 12px; font-weight: 600; color: #007aff; padding: 0 4px 3px; min-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pmode { font-size: 12px; background: rgba(255,149,0,.12); color: #8a4b00; border-radius: 8px; padding: 5px 8px; margin: 0 2px 6px; display: flex; align-items: center; gap: 8px; }
+  .pmode.hidden { display: none; }
+  .pmode .btn { margin-left: auto; }
+  body.planview .pstatus { display: block; font-size: 11px; color: var(--secondary); min-height: 16px; padding: 0 4px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.planview .pstatus.busy { color: #c46b00; }
+  body.planview #ld_planHead .chev { display: none; }
+  #ld_pv { display: block; width: 100%; margin: 6px 0 4px; cursor: pointer; }
+  #ld_pChips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #ld_pChips button { white-space: nowrap; flex: none; }
+  #mainSeg button { padding-left: 4px; padding-right: 4px; }
+  #cs_list .csrow { cursor: pointer; border-top: .5px solid var(--sep); border-radius: 0; margin: 0; padding: 0 10px; }
+  #cs_list .csrow .lname { flex: 1; font-weight: 500; }
+  #cs_list .csrow.open .chev { transform: rotate(90deg); }
+  #cs_list .csrow .chev { font-size: 15px; width: 10px; }
+  .cstag { font-size: 10px; padding: 2px 6px; border-radius: 8px; background: #e9e9ee; color: var(--secondary); white-space: nowrap; }
+  .cstag.in { background: rgba(52,199,89,.15); color: #1f8a3c; }
+  .cstag.changed { background: rgba(255,122,26,.15); color: #c45500; }
+  #cs_list .icon.eye.on { color: #ff7a1a; }
+  #cs_list .icon.danger { background: #ff3b30; color: #fff; }
+  #cs_body { border-top: .5px solid var(--sep); padding-top: 4px; }
+  #cs_plan { display: block; width: calc(100% - 16px); margin: 4px 8px; height: 200px; background: var(--fill); border-radius: 8px; }
+  #cs_body .cspart.sel { background: rgba(0,122,255,.06); }
+  #cs_body .csplanw { position: relative; }
+  #cs_body .csptools { position: absolute; top: 8px; right: 14px; display: flex; gap: 4px; }
+  #cs_body .csptools .icon, #cs_body .cspen .icon { background: rgba(255,255,255,.9); }
+  #cs_body .cspen { position: absolute; left: 14px; top: 8px; font-size: 11px; background: rgba(255,255,255,.9); border-radius: 8px; padding: 2px 4px 2px 8px; display: flex; align-items: center; gap: 4px; }
+  #cs_body .zdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  #cs_body .csinfo { font-size: 11px; color: var(--secondary); }
+  #cs_body .unit { font-size: 11px; color: var(--secondary); }
+  #tp_list .tprow { cursor: pointer; border-top: .5px solid var(--sep); border-radius: 0; margin: 0; padding: 0 10px; }
+  #tp_list .tprow .lname { flex: 1; font-weight: 500; }
+  #tp_list .tprow.open .chev { transform: rotate(90deg); }
+  #tp_list .tprow .chev { font-size: 15px; width: 10px; }
+  #tp_list .icon.eye.on { color: #8a5a2b; }
+  #tp_list .icon.danger { background: #ff3b30; color: #fff; }
+  #tp_body { border-top: .5px solid var(--sep); padding-top: 4px; }
+  #tp_foot { border-top: .5px solid var(--sep); }
+  #tp_foot:empty { border: 0; }
+  #tp_plan { display: block; width: calc(100% - 16px); margin: 4px 8px; height: 240px; background: var(--fill); border-radius: 8px; }
+  #tp_body .tpplanw { position: relative; }
+  #tp_body .tpptools { position: absolute; top: 8px; right: 14px; display: flex; gap: 4px; }
+  #tp_body .tpptools .icon { background: rgba(255,255,255,.9); }
+  #tp_body .zdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  #tp_body .tpinfo, #tp_foot .tpinfo { font-size: 11px; color: var(--secondary); }
+  #tp_body .unit, #tp_foot .unit { font-size: 11px; color: var(--secondary); }
+  #tp_foot .icon.on { color: #8a5a2b; }
 </style>
+<script>if (/[?&]view=gisinfo/.test(location.search)) document.documentElement.classList.add("gisinfo");
+if (/[?&]view=sitemetrics/.test(location.search)) document.documentElement.classList.add("smwin");</script>
 </head>
 <body>
 <h1>PUPA Forma <span class="tag hidden" id="devTag">DEV</span></h1>
@@ -253,9 +571,12 @@
   <button data-page="graphics" class="on">Graphics</button>
   <button data-page="analysis">Analysis</button>
   <button data-page="tools">Tools</button>
+  <button data-page="gis">GIS</button>
   <button data-page="metrics">Metrics</button>
 </div>
 <div id="status">Connecting…</div>
+<div id="gis_infowin"></div>
+<div id="sm_win"></div>
 
 <!-- ================= GRAPHICS ================= -->
 <div id="page-graphics">
@@ -437,6 +758,34 @@
   </div>
 </div>
 
+<!-- ================= LANDSCAPE ================= -->
+<div id="page-land" class="hidden"></div>
+
+<div id="page-gis" class="hidden">
+  <div class="section" id="gis_sec">
+    <div class="section-head gishead"><span>Layers</span><span class="count" id="gis_count"></span><button class="btn" id="gis_infoAll" title="Click a spot in the model: the data of every layer in the catalogue there">Info: all</button><button class="icon" id="gis_reload" title="Reload all layers from their servers and draw them again">↻</button><label class="switch" title="All GIS layers on or off"><input type="checkbox" id="gis_on" checked><span></span></label></div>
+    <div class="card grp hidden" id="gis_info"></div>
+    <div class="card grp">
+      <div class="ghd"><b>Views</b><button class="icon" id="gis_prMore" title="Save or delete views"><span class="chev">⋯</span></button></div>
+      <div class="chips left" id="gis_prChips"></div>
+      <div class="pop hidden" id="gis_prBody">
+        <div class="row"><input class="txt" id="gis_prName" placeholder="Name of this view"><select id="gis_prWhere" title="Where to keep it"><option value="project">This project</option><option value="studio">PUPA</option></select><button class="btn primary" id="gis_prSave">Save</button></div>
+        <div id="gis_prList"></div>
+      </div>
+    </div>
+    <div class="card grp" id="gis_myCard"><div class="ghd"><b>My layers</b><span class="src" title="The top of the list is drawn on top">top on top</span><button class="btn" id="gis_slBtn" title="Make Forma site limits from GIS shapes: select shapes of a snapped layer in Forma first, or click inside shapes (the smallest shape around the click, offset lines too; Esc to stop)">Site limit</button><button class="btn" id="gis_infoBtn" title="Then click a spot in the model: the data of the visible layers there">Info</button></div><div id="gis_my"></div></div>
+    <div class="section-head gcathead" id="gis_catHead"><span><span class="chev" id="gis_catChev">›</span> Catalogue</span></div>
+    <div class="gcsearch hidden" id="gis_catSearchRow"><input class="txt" id="gis_catSearch" placeholder="Search layers" title="Searches the layer and group names of every map (accents do not matter)"></div>
+    <div id="gis_cat" class="hidden"></div>
+    <div class="section-head gcathead" id="gis_addHead" title="Own map addresses, files, and the area that is drawn"><span><span class="chev" id="gis_addChev">›</span> Add</span></div>
+    <div class="card grp hidden" id="gis_addCard">
+      <div class="row inl"><input class="txt" id="gis_url" placeholder="ArcGIS or WMS address" title="An ArcGIS MapServer or FeatureServer address, or a WMS address. The server must allow access from Forma."><button class="btn" id="gis_addUrl">Add</button></div>
+      <div class="row inl"><span class="lbl">File</span><button class="btn" id="gis_upload" title="GeoJSON, Shapefile (.zip), DXF, KML, CSV points. Coordinates in LKS94 or WGS84 are found by themselves.">Upload</button><input type="file" id="gis_file" class="hidden" accept=".geojson,.json,.zip,.dxf,.kml,.csv,.txt"></div>
+      <div class="row inl"><span class="lbl">Area</span><div class="chips" id="gis_area" title="What is drawn: the terrain (at most 4 km a side) or a square around the project's centre point"><button data-a="terrain">Terrain</button><button data-a="1000">1 km</button><button data-a="2000">2 km</button><button data-a="4000">4 km</button></div></div>
+    </div>
+  </div>
+</div>
+
 <div id="page-metrics" class="hidden">
   <div class="section">
     <div class="card">
@@ -469,15 +818,15 @@
 <script type="module">
 // The panel's code is kept in files under app/ and joined here into one module. A new version adds one file with the text
 // that changed and takes the rest as pieces of the files already there. cuts: file, from, to for each piece, in order.
-const files = ["app/1-7bdadee8.js", "app/2-0c2489b3.js", "app/3-79e2aa9d.js", "app/4-ca99cb88.js", "app/5-089f5afe.js", "app/6-bf6b8793.js", "app/7-329f6ec2.js", "app/8-782c546b.js", "app/d-7270d374.js"];
-const cuts = [0,0,33642,8,0,3789,0,34971,36384,0,36899,42714,8,3789,9231,0,48307,48308,1,0,3351,8,9231,9971,1,3351,5468,8,9971,12375,1,8561,9256,8,12375,12860,1,9548,13918,8,12860,12915,1,13942,16593,8,12915,13538,1,17091,31657,8,13538,14134,1,34788,34791,2,0,3573,8,14134,14191,2,3631,20136,8,14191,14515,2,20406,24994,8,14515,14714,2,25102,25105,3,0,26543,8,14714,14947,3,26726,46674,4,0,741,8,14947,15725,4,741,1642,8,15725,16943,4,1761,2888,8,16943,24421,4,6632,7050,8,24421,24501,4,7115,7712,8,24501,24865,4,7712,11383,8,24865,33143,4,14327,15171,8,33143,33321,4,15317,30640,5,0,28144,6,0,17655,8,33321,33593,6,17863,21688,8,33593,34430,6,22572,28142,8,34430,34502,6,28142,30972,8,34502,34935,6,31461,31562,7,0,798,8,34935,35398,7,1041,3751,8,35398,36567,7,4365,5696,8,36567,38053,7,7150,9456,8,38053,38114,7,9499,10360,8,38114,39749,7,12941,18507,7,18600,20091,8,39749,40165,7,22828,28583,8,40165,40259,7,28659,34024,8,40259,40364,7,34200,35804,8,40364,40454,7,36002,44419,8,40454,40603,7,44624,46045,8,40603,40616,7,46045,46697,8,40616,41360,7,46697,47174];
+const files = ["app/1-7bdadee8.js", "app/2-0c2489b3.js", "app/3-79e2aa9d.js", "app/4-ca99cb88.js", "app/5-089f5afe.js", "app/6-bf6b8793.js", "app/7-329f6ec2.js", "app/8-782c546b.js", "app/d-7270d374.js", "app/d-e6445082-1.js", "app/d-e6445082-2.js", "app/d-e6445082-3.js", "app/d-e6445082-4.js", "app/d-e6445082-5.js"];
+const cuts = [9,0,886,0,427,33642,8,0,3369,9,886,996,8,3369,3789,0,34971,36384,0,36899,42714,8,3789,4755,9,996,1117,8,4755,5406,9,1117,1790,8,5981,7777,9,1790,2625,8,8367,9231,0,48307,48308,1,0,3351,8,9231,9971,1,3351,5468,8,9971,10117,9,2625,3074,8,10497,11257,9,3074,3512,8,11610,12375,1,8561,9256,8,12375,12860,9,3512,3938,1,9548,13918,8,12860,12915,1,13942,16593,8,12915,13538,1,17091,31657,8,13538,14134,1,34788,34791,2,0,3573,8,14134,14191,2,3631,20136,8,14191,14515,2,20406,24994,8,14515,14714,2,25102,25105,3,0,25589,9,3938,4075,3,25705,26543,8,14714,14947,3,26726,46674,4,0,741,8,14947,15725,4,741,1642,8,15725,16943,4,1761,2888,8,16943,24421,4,6632,7050,8,24421,24501,4,7115,7712,8,24501,24865,4,7712,11383,8,24865,24956,9,4075,4092,8,24956,33143,4,14327,15171,8,33143,33321,4,15317,30640,5,0,28144,6,0,17655,8,33321,33593,6,17863,21688,8,33593,34430,6,22572,27119,9,4092,4117,6,27119,28142,8,34430,34502,6,28142,30972,8,34502,34935,6,31461,31562,7,0,798,8,34935,35398,7,1041,3751,8,35398,35486,9,4117,4173,8,35523,36152,9,4173,4774,7,4365,5696,8,36567,37118,9,4774,4903,8,37237,38053,7,7150,9456,8,38053,38114,7,9499,9796,9,4903,5231,7,9890,10360,8,38114,38574,9,5231,5656,8,38932,39432,9,5656,5765,8,39519,39749,7,12941,18507,7,18600,20091,8,39749,39930,9,5765,5868,8,40018,40165,7,22828,27148,9,5868,6023,7,27148,28062,9,6023,6324,7,28062,28583,8,40165,40259,7,28659,31656,9,6324,6527,7,31656,32978,9,6527,7441,7,33528,34024,8,40259,40364,7,34200,35804,8,40364,40454,7,36002,43916,9,7441,8192,7,44260,44419,8,40454,40603,7,44624,46045,8,40603,40616,7,46045,46488,9,8192,35983,10,0,35895,11,0,35561,12,0,35789,7,46488,46697,8,40616,41033,13,0,290,8,41260,41360,7,46697,47174,13,290,357];
 try {
   const texts = await Promise.all(files.map(async n => { const r = await fetch(n); if (!r.ok) throw new Error(n + ": " + r.status); return r.text(); }));
   let code = "";
   for (let i = 0; i < cuts.length; i += 3) code += texts[cuts[i]].slice(cuts[i + 1], cuts[i + 2]);
   let h = 2166136261;
   for (let i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); }
-  if (code.length !== 301645 || (h >>> 0) !== 797870640) throw new Error("the parts do not fit together. Reload the page in a minute");
+  if (code.length !== 440470 || (h >>> 0) !== 3061557730) throw new Error("the parts do not fit together. Reload the page in a minute");
   await import(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
 } catch (e) {
   console.error(e);
