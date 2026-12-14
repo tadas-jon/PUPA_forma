@@ -349,6 +349,9 @@
   .gigroup > summary b { min-width: 0; overflow-wrap: anywhere; }
   .gicount { background: #e9e9ee; border-radius: 8px; padding: 0 6px; font-size: 11px; color: var(--secondary); }
   .gigroup .gires { margin-left: 12px; }
+  .vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+  #gis_upload { position: relative; display: inline-block; }
+  #page-gis.gdrop { outline: 2px dashed var(--accent); outline-offset: -4px; border-radius: 12px; }
   .goffs { display: inline-flex; gap: 6px; }
   .goff { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #c7c7cc; background: #fff; border-radius: 12px; padding: 1px 8px 1px 3px; }
   .goff.on { border-color: var(--accent); background: #e8f1ff; }
@@ -367,6 +370,9 @@
   /* Site metrics: its own window (?view=sitemetrics), or in the Metrics page when there is no floating window */
   html.smwin body > * { display: none !important; }
   html.smwin body > #sm_win { display: block !important; padding: 6px 8px 20px; }
+  html.cswin body > * { display: none !important; }
+  html.cswin body > #cs_sec { display: block !important; padding: 4px 8px 20px; }
+  html.cswin #cs_sec > #status { margin: 0 4px 6px; }
   .smhead { display: flex; align-items: center; justify-content: space-between; margin: 2px 2px 8px; font-size: 15px; }
   .smbtns { display: flex; gap: 6px; }
   .smcard { margin-bottom: 8px; }
@@ -479,6 +485,33 @@
   .pwrap { display: block; }
   #ld_props .psec { margin: 8px 0 0; box-shadow: inset 0 0 0 1px var(--sep, #e5e5ea); }
   #ld_props .psec.under { opacity: .92; }
+  /* element settings in sections: a heading, then one choice (segmented bar), switches (ticks), numbers, actions */
+  #ld_props .lsec { padding: 9px 0 10px; border-top: 1px solid var(--sep, #e5e5ea); }
+  #ld_props .lsec:first-of-type { border-top: 0; padding-top: 4px; }
+  #ld_props .lh { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--secondary, #8e8e93); margin: 0 0 6px; }
+  #ld_props .lsub { font-size: 11px; color: var(--secondary, #8e8e93); margin: 8px 0 4px; }
+  #ld_props .opts { display: flex; flex-wrap: wrap; background: var(--fill, #f2f2f7); border-radius: 8px; padding: 2px; gap: 2px; }
+  #ld_props .opts button { flex: 1 1 auto; border: 0; background: transparent; font: inherit; font-size: 12px; padding: 5px 8px; border-radius: 6px; cursor: pointer; color: var(--label, #1c1c1e); white-space: nowrap; }
+  #ld_props .opts button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.05); font-weight: 600; color: var(--accent, #007aff); }
+  #ld_props .togs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  #ld_props .lh + .togs { margin-top: 0; }
+  #ld_props .togs button { border: 1px solid var(--sep, #d1d1d6); background: #fff; font: inherit; font-size: 12px; padding: 3px 9px 3px 7px; border-radius: 6px; cursor: pointer; color: var(--secondary, #6e6e73); }
+  #ld_props .togs button::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; border: 1px solid #c7c7cc; vertical-align: -1px; }
+  #ld_props .togs button.on { border-color: rgba(0,122,255,.35); background: rgba(0,122,255,.08); color: var(--accent, #007aff); }
+  #ld_props .togs button.on::before { background: var(--accent, #007aff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") center/9px no-repeat; border-color: var(--accent, #007aff); }
+  #ld_props .nums { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 11px; color: var(--secondary, #8e8e93); }
+  #ld_props .nums label { display: flex; flex-direction: column; gap: 2px; }
+  #ld_props .nums .num { width: 52px; }
+  #ld_props .nums .sub { align-self: flex-end; padding-bottom: 5px; }
+  #ld_props .lrow2 { display: flex; align-items: center; gap: 6px; }
+  #ld_props .lrow2 .cnt { flex: 1; font-size: 12px; color: var(--label, #1c1c1e); }
+  #ld_props .lrow2 .btn.primary { background: var(--accent, #007aff); color: #fff; }
+  #ld_props .lrow2.gap { margin-top: 8px; }
+  #ld_props .lrow2 select { flex: 1; }
+  #ld_props .lsec .gl { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 5px; font-size: 12px; }
+  #ld_props .ghd .btn.danger { background: #ff3b30; color: #fff; }
+  #ld_props .ghd { padding-bottom: 6px; border-bottom: 1px solid var(--sep, #e5e5ea); margin-bottom: 2px; }
+  #ld_props .ghd + .lsec { border-top: 0; }
   #ld_props .psec .ghd .txt.nm { flex: 1; font-weight: 600; min-width: 60px; background: transparent; border-color: transparent; font-size: 14px; padding-left: 2px; }
   #ld_props .psec .ghd .txt.nm:hover, #ld_props .psec .ghd .txt.nm:focus { background: var(--fill, #f2f2f7); }
   #ld_props .psec .ghd .src { color: var(--secondary); font-size: 11px; white-space: nowrap; }
@@ -536,6 +569,8 @@
   #cs_body { border-top: .5px solid var(--sep); padding-top: 4px; }
   #cs_plan { display: block; width: calc(100% - 16px); margin: 4px 8px; height: 200px; background: var(--fill); border-radius: 8px; }
   #cs_body .cspart.sel { background: rgba(0,122,255,.06); }
+  #cs_sec .section-head #cs_win, #cs_sec .section-head #cs_undo { margin-left: 6px; }
+  #cs_undo:disabled { opacity: .35; }
   #cs_body .csplanw { position: relative; }
   #cs_body .csptools { position: absolute; top: 8px; right: 14px; display: flex; gap: 4px; }
   #cs_body .csptools .icon, #cs_body .cspen .icon { background: rgba(255,255,255,.9); }
@@ -546,33 +581,216 @@
   #tp_list .tprow { cursor: pointer; border-top: .5px solid var(--sep); border-radius: 0; margin: 0; padding: 0 10px; }
   #tp_list .tprow .lname { flex: 1; font-weight: 500; }
   #tp_list .tprow.open .chev { transform: rotate(90deg); }
-  #tp_list .tprow .chev { font-size: 15px; width: 10px; }
+  #tp_list .tprow .chev { font-size: 15px; width: 10px; transition: transform .15s; }
+  #tp_list .tprow .chev.down { transform: rotate(90deg); }
+  #tp_list .tprow .chev.none { visibility: hidden; }
+  #tp_list .lrow { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+  #tp_list .lrow.dim .lname { opacity: .45; }
+  #tp_list .tpkid { padding-left: 34px !important; cursor: pointer; font-size: 12px; border-top: .5px solid var(--sep); }
+  #tp_list .tpkid .lname { flex: 1; }
+  #tp_list .tpkid.sel { background: rgba(138,90,43,.08); }
+  #tp_list .tpk { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  #tp_list .tpk.pad { background: rgba(138,90,43,.25); border: 1.5px solid #8a5a2b; }
+  #tp_list .tpk.st { height: 5px; border-radius: 3px; background: #2f6fff; }
+  #tp_list .tpv { font-size: 10px; white-space: nowrap; }
+  #tp_list .tpv .c { color: #d0342c; font-style: normal; } #tp_list .tpv .f { color: #2a62d6; font-style: normal; }
+  #tp_newrow .tpnew { border-top: .5px solid var(--sep); }
+  #tp_newbtn.on { filter: brightness(.9); }
+  .tpvol { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px; border-top: .5px solid var(--sep); }
+  .tpvol > div { border-radius: 8px; padding: 5px 8px; background: var(--fill); display: flex; flex-direction: column; }
+  .tpvol span { font-size: 10px; color: var(--secondary); } .tpvol b { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .tpvol .vcut { background: rgba(255,59,48,.10); } .tpvol .vcut b { color: #c4271f; }
+  .tpvol .vfill { background: rgba(0,122,255,.10); } .tpvol .vfill b { color: #1f5bd0; }
+  .tpvol .varea b { font-size: 12px; }
+  #tp_body input.num, #tp_foot input.num { width: 72px; min-width: 72px; text-align: right; font-variant-numeric: tabular-nums; }
+  #tp_pbar .ciown { width: 52px; font-size: 10px; border: 0; border-radius: 10px; padding: 2px 6px; background: #fff; }
+  #tp_body .tpci .ciown { width: 64px; margin-left: 4px; }
+  #tp_hctl { position: absolute; display: none; align-items: center; gap: 2px; background: #fff; border-radius: 9px; padding: 2px; box-shadow: 0 1px 6px rgba(0,0,0,.25); border: 1.5px solid #ff9500; z-index: 5; }
+  #tp_hctl button { border: 0; background: var(--fill); border-radius: 6px; width: 24px; height: 22px; cursor: pointer; font-size: 11px; padding: 0; }
+  #tp_hctl button:hover { background: rgba(255,149,0,.25); }
+  #tp_hctl input { width: 62px; border: 0; text-align: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; background: transparent; }
+  .tph { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--secondary); padding: 8px 12px 2px; }
+  .tph.disclosure { display: flex; justify-content: space-between; cursor: pointer; padding: 8px 12px; }
+  .tpsec { border-top: .5px solid var(--sep); }
+  .tptitle { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(138,90,43,.08); font-size: 14px; }
+  .tptitle .tpkind { font-size: 11px; color: var(--secondary); margin-left: auto; }
+  .tptitle .tpk { width: 14px; height: 14px; border-radius: 3px; } .tptitle .tpk.pad { background: rgba(138,90,43,.25); border: 1.5px solid #8a5a2b; } .tptitle .tpk.st { height: 6px; background: #2f6fff; }
+  .tpselsec { border-left: 3px solid transparent; }
+  .tpselsec.on { border-left-color: #ff9500; background: rgba(255,149,0,.07); }
+  .tpselsec.on .tph { color: #c46a00; }
+  .tpfh { border-top: .5px solid var(--sep); }
+  #tp_list .tprow.open { background: rgba(138,90,43,.10); }
+  #tp_list .tprow.open .lname { font-weight: 600; }
+  #tp_list .tphint { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 8px 12px; border-top: .5px solid var(--sep); background: rgba(255,149,0,.07); font-size: 12px; }
+  #tp_pbar .tplay { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-end; margin-top: 2px; }
+  #tp_pbar .chipsel { font-size: 10px; border: 0; border-radius: 10px; padding: 2px 4px; background: rgba(255,255,255,.92); color: var(--secondary); }
   #tp_list .icon.eye.on { color: #8a5a2b; }
   #tp_list .icon.danger { background: #ff3b30; color: #fff; }
   #tp_body { border-top: .5px solid var(--sep); padding-top: 4px; }
   #tp_foot { border-top: .5px solid var(--sep); }
   #tp_foot:empty { border: 0; }
-  #tp_plan { display: block; width: calc(100% - 16px); margin: 4px 8px; height: 240px; background: var(--fill); border-radius: 8px; }
-  #tp_body .tpplanw { position: relative; }
-  #tp_body .tpptools { position: absolute; top: 8px; right: 14px; display: flex; gap: 4px; }
-  #tp_body .tpptools .icon { background: rgba(255,255,255,.9); }
-  #tp_body .zdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  #tp_planhost { position: relative; border-top: .5px solid var(--sep); }
+  #tp_plan { display: block; width: calc(100% - 16px); margin: 6px 8px; height: 260px; background: #f7f6f2; border-radius: 8px; }
+  #tp_pbar { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; margin: 6px 8px 0; }
+  #tp_pbar > * { pointer-events: auto; }
+  #tp_pbar .tpptools { display: flex; gap: 3px; flex-wrap: wrap; margin-left: auto; }
+  #tp_pbar .chip { font-size: 10px; padding: 2px 7px; border-radius: 10px; border: 0; background: var(--fill); color: var(--secondary); cursor: pointer; }
+  #tp_pbar .chip.on { background: #8a5a2b; color: #fff; }
+  #tp_pbar .icon { background: var(--fill); }
+  #tp_pbar .tppen { font-size: 11px; background: rgba(255,255,255,.95); border-radius: 8px; padding: 2px 4px 2px 8px; display: flex; align-items: center; gap: 4px; }
+  #tp_planhost .tpread { position: absolute; right: 18px; bottom: 12px; font-size: 10px; color: var(--secondary); pointer-events: none; background: rgba(255,255,255,.85); border-radius: 6px; padding: 0 5px; }
+  #tp_planhost .tpread:empty { display: none; }
+  /* Floor plans: the card, and the editor in its own window (?view=floorplans) */
+  #fp_list .fprow { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 3px 2px; }
+  #fp_list .fprow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #fp_list .fprow .v { color: var(--secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #fp_list .fprow.tot { font-weight: 600; border-top: .5px solid var(--sep); }
+  html.fpwin body > * { display: none !important; }
+  html.fpwin body > #fp_winbox { display: block !important; padding: 6px 8px; }
+  .fpwhead { display: flex; align-items: center; gap: 10px; margin: 0 2px 6px; font-size: 15px; }
+  .fpwhead select { max-width: 260px; }
+  .fpwhead .fpwstat { flex: 1; font-size: 11px; color: var(--secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fpwgrid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 8px; }
+  .fpwplan { background: var(--card, #fff); border-radius: 10px; min-width: 0; padding: 6px; position: relative; }
+  #fpw_bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #fpw_bar .fpsnap { font-size: 11px; color: var(--secondary); margin-left: auto; } #fpw_bar .fpsnap input { width: 52px; border: 0; background: var(--fill); border-radius: 7px; padding: 3px 5px; font: inherit; }
+  .fppc { color: var(--secondary); font-size: 10.5px; margin-left: 4px; }
+  .fpmix { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-bottom: 6px; } .fpmix label { display: flex; align-items: center; gap: 4px; font-size: 11.5px; } .fpmix input { width: 46px; border: 0; background: var(--fill); border-radius: 7px; padding: 3px 5px; font: inherit; }
+  #fpw_bar .seg button { white-space: nowrap; flex: none; }
+  #fpw_bar .fpfl { display: inline-flex; align-items: center; gap: 2px; border-radius: 7px; padding: 0 2px; } #fpw_bar .fpfl.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  #fpw_bar .fpfl button { padding: 3px 7px; flex: none; } #fpw_bar .fpfl b { font-size: 12px; font-weight: 500; min-width: 48px; text-align: center; }
+  #fpw_bar .fpsunb { padding: 4px 10px; font-size: 12px; }
+  #fpw_bar .seg { margin: 0; flex: none; } #fpw_bar .seg button { padding: 3px 9px; }
+  .fpfns { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .fpfns button { border: 0; background: var(--fill); border-radius: 12px; font: inherit; font-size: 11px; padding: 2px 8px 2px 5px; cursor: pointer; display: inline-flex; align-items: center; }
+  .fpfns button.on { box-shadow: 0 0 0 2px var(--accent); background: #fff; }
+  .fpdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; box-shadow: 0 0 0 .5px rgba(0,0,0,.3); flex: none; }
+  #fpw_cv { width: 100%; height: calc(100vh - 150px); min-height: 300px; display: block; border-radius: 8px; }
+  .fpwside { background: var(--card, #fff); border-radius: 10px; overflow: auto; max-height: calc(100vh - 50px); padding: 4px 10px 10px; font-size: 12.5px; }
+  .fpsec { padding: 8px 0; border-bottom: .5px solid var(--sep); } .fpsec:last-child { border-bottom: 0; }
+  .fpsec h3 { margin: 0 0 2px; font-size: 14px; } .fpsec h4 { margin: 0 0 6px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .fpnote { color: var(--secondary); font-size: 11px; margin: 2px 0; }
+  .fpwcvw { position: relative; } #fpw_err { position: absolute; top: 6px; left: 8px; right: 64px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; z-index: 2; } #fpw_err > * { pointer-events: auto; }
+  #fpw_err .fpwarn, #fpw_err .fpok { margin: 0; padding: 3px 8px; box-shadow: 0 1px 4px rgba(0,0,0,.12); } #fpw_err .btn { padding: 2px 8px; font-size: 11.5px; }
+  .fperr { border: 0; border-radius: 8px; padding: 3px 8px; font: inherit; font-size: 11.5px; font-weight: 600; color: #b8322e; background: #fde8e6; box-shadow: 0 1px 4px rgba(0,0,0,.12); cursor: pointer; } span.fperr { cursor: default; }
+  .fpsec h3 .fpnote { font-weight: 400; margin-left: 8px; } .fpline .fpnote { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .fpline input[type=number].fpn { width: 46px; } .fpline select.fpsel { max-width: 104px; min-width: 0; } .fpline select[data-ch=tpl] { min-width: 120px; } .fpline.fpend { justify-content: flex-end; flex-wrap: wrap; gap: 6px; } .fpline.fpend > :first-child { flex: none; }
+  .fpchk { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; margin-left: auto; } .fpseg { font-weight: 400; } .fpseg button { padding: 2px 8px; font-size: 11px; }
+  .fpwarn, .fpok { border-radius: 8px; padding: 6px 8px; margin: 6px 0 0; font-size: 11.5px; background: #fff4e0; } .fpok { background: #eaf7ee; }
+  .fpwarn .btn, .fpok .btn, .fpsec .btn { padding: 3px 8px; font-size: 11.5px; }
+  .fpline { display: flex; align-items: center; gap: 8px; min-height: 28px; } .fpline > span:first-child { flex: 1; min-width: 0; } .fpline select { max-width: 190px; } .fpline input[type=number] { width: 64px; }
+  .fpline input:not([type]) , #fpw_tname { flex: 1; min-width: 0; border: 0; background: var(--fill); border-radius: 7px; padding: 4px 6px; font: inherit; }
+  .fpstep { display: inline-flex; align-items: center; gap: 6px; flex: none !important; } .fpstep button { border: 0; background: var(--fill); border-radius: 7px; width: 26px; height: 24px; cursor: pointer; font: inherit; } .fpstep b { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+  .fptab { width: 100%; border-collapse: collapse; font-size: 11.5px; } .fptab td { padding: 2px 0; } .fptab td:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 8px; }
+  .fptab .dimr td { color: var(--secondary); } .fptab .badr td { color: #c4160a; font-weight: 600; }
+  .fplib { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .fplib span { background: var(--fill); border-radius: 10px; padding: 1px 4px 1px 8px; font-size: 11px; } .fplib button { border: 0; background: none; cursor: pointer; color: var(--secondary); }
+  @media (max-width: 760px) { .fpwgrid { grid-template-columns: 1fr; } #fpw_cv { height: 55vh; } .fpwside { max-height: none; } }
+  /* the pads in their own window (?view=terrain) */
+  html.tpwin body > * { display: none !important; }
+  html.tpwin body > #tp_winbox { display: block !important; padding: 6px 8px; }
+  .tpwhead { display: flex; align-items: center; gap: 10px; margin: 0 2px 6px; font-size: 15px; }
+  .tpwhead .tpwstat { flex: 1; font-size: 11px; color: var(--secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tpwgrid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 8px; }
+  .tpwplan { background: var(--card, #fff); border-radius: 10px; min-width: 0; }
+  .tpwplan #tp_planhost { border: 0; }
+  .tpwplan #tp_plan { height: calc(100vh - 96px); min-height: 320px; }
+  .tpwside { background: var(--card, #fff); border-radius: 10px; overflow: auto; max-height: calc(100vh - 50px); }
+  @media (max-width: 760px) { .tpwgrid { grid-template-columns: 1fr; } .tpwplan #tp_plan { height: 60vh; } .tpwside { max-height: none; } }
+  #tp_list .zdot, #tp_body .zdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   #tp_body .tpinfo, #tp_foot .tpinfo { font-size: 11px; color: var(--secondary); }
   #tp_body .unit, #tp_foot .unit { font-size: 11px; color: var(--secondary); }
   #tp_foot .icon.on { color: #8a5a2b; }
+
+  /* ---- one look for every page (13 Dec): a card per tool, its name and actions in the heading, parts below, settings behind the gear ---- */
+  .section { margin: 0; }
+  .card { margin-bottom: 8px; }
+  .ghd > b .count, .ghd > b .src { font-weight: 400; font-size: 11px; color: var(--secondary); margin-left: 4px; }
+  .ghd > b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ghd .switch { transform: scale(.8); transform-origin: right center; margin-left: 2px; }
+  .ghd .icon { width: 26px; height: 24px; border-radius: 12px; }
+  .ghd .eye[data-set].act { background: var(--accent); color: #fff; }
+  .ghd .info { margin: 0 auto 0 2px; flex: none; }
+  .ghd .info + * { margin-left: 0; }
+  .ghd.disclosure { cursor: pointer; padding-bottom: 0; }
+  .btn { height: 26px; padding: 0 11px; border-radius: 13px; white-space: nowrap; flex: none; }
+  .grp > .row.inl { padding: 4px 2px 0; }
+  .grp > .row.inl:first-of-type { padding-top: 0; }
+  .grp > .row:not(.inl), .grp > #ds_sum, .grp > .fnbody { margin: 0 -8px; }
+  .grp > :not(.row) + .row:not(.inl), .grp > #ds_sum:not(.hidden) { border-top: .5px solid var(--sep); margin-top: 6px; }
+  .grp > .chips { padding: 0 2px; }
+  .grp > .gbody { margin: 6px -8px -8px; }
+  .grp > .gbody:empty, .grp > .gbody:not(:has(> :not(:empty):not(.hidden))) { display: none; }
+  .grp > .det:not(:has(> .row:not(.hidden))) { display: none; }
+  .grp > .foot { margin: 6px 2px 0; }
+  .grp > .seg.small { margin: 8px 0 4px; }
+  .stepper button { height: 24px; }
+  #mainSeg button { font-size: 12.5px; }
+  .row.inl + .row.inl::before, .optrows > .row + .row::before { display: none; }
+  .optrows > .row { padding: 4px 2px 0; min-height: 28px; }
+  .grp:not(:has(> :not(.ghd):not(.hidden):not(.tucked):not(.det):not(.gbody):not(span))) > .ghd { padding-bottom: 0; }
+  .det .num { width: 50px; }
+  #pr_body { margin: 6px -8px 0; border-top: .5px solid var(--sep); }
+  .grp > .row.disclosure + .fnbody:not(.hidden) { margin-bottom: -8px; }
+  .grp > #pr_chips { padding: 0 2px; }
+  .grp > .det { margin: 6px -8px 0; }
+  .grp > .det:last-child, .grp > .det:has(~ .foot.tucked:last-child):not(:has(~ :not(.foot):not(.hidden))) { margin-bottom: -8px; }
+  #ds_sum .row { min-height: 26px; }
+  /* GIS: Catalogue and Add headings look like card headings */
+  .gcathead { background: var(--card); border-radius: var(--radius); padding: 8px 10px; margin: 0 0 8px !important; font-size: 13px; }
+  #gis_topCard .ghd .btn { margin-left: auto; }
+  /* dimensions (Tools) */
+  #dm_card .dmmode { font-size: 10px; color: var(--secondary); border: 1px solid var(--sep, #d1d1d6); border-radius: 6px; padding: 0 4px; }
+  #dm_type { margin: 0 0 6px; }
+  #dm_card .dmrow { display: flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 2px; }
+  #dm_card .dmghead { cursor: pointer; border-radius: 8px; }
+  #dm_card .dmg.cur > .dmghead { background: var(--fill); box-shadow: inset 3px 0 0 var(--accent); }
+  #dm_card .dmghead b { flex: 1; font-size: 12.5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dm_card .dmghead .txt { flex: 1; }
+  #dm_card .chev { width: 12px; text-align: center; color: var(--secondary); }
+  #dm_card .dmd { padding-left: 18px; }
+  #dm_card .dmval { font-variant-numeric: tabular-nums; font-weight: 500; }
+  #dm_card .dmv { border: 0; background: #fff; border-radius: 6px; font: inherit; font-size: 10px; padding: 2px 5px; cursor: pointer; color: var(--accent); box-shadow: 0 0 0 .5px rgba(0,0,0,.15); }
+  #dm_card .eye, #dm_card .dmrow .icon { width: 24px; height: 22px; border-radius: 11px; flex: none; }
+  #dm_card .eye.dmoff { opacity: .35; }
+  #dm_card .eye.dmhas { color: var(--accent); }
+  #dm_card .eye.act { background: var(--accent); color: #fff; }
+  #dm_card .offrow .dmval, #dm_card .offrow > .dmghead b { opacity: .4; }
+  #dm_card .dmlost { color: #ff3b30; font-weight: 700; }
+  #dm_card .dmdet { margin: 2px 0 6px 18px; }
+  #dm_card .dmf .row { min-height: 30px; }
+  #dm_card .dmf .seg { margin: 0; min-width: 120px; }
+  #dm_card .dmf select { font: inherit; border: 0; background: var(--fill); border-radius: 7px; padding: 3px 6px; }
+  #dm_card .dmown { font-weight: 600; }
+  #dm_card .dmreset { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0 2px; font-size: 12px; }
+  #dm_card .dmdim { opacity: .35; }
+  #dm_card input[type=color] { width: 30px; height: 22px; border: 0; padding: 0; background: none; }
+
+  /* on / off of a whole topic, in its tab (13 Dec) */
+  #mainSeg button { display: flex; align-items: center; gap: 4px; padding: 0 5px; flex: 1 1 auto; }
+  #mainSeg .tlab { flex: 1; text-align: center; white-space: nowrap; }
+  /* one place to switch a whole topic on or off: the switches in the tabs. The switches in the cards stay in the page (the tab switches work through them) but are not shown */
+  label.switch:has(#g_on), label.switch:has(#gis_on), label.switch:has(#ld_on), label.switch:has(#dm_on) { display: none !important; }
+  .tsw { flex: none; width: 18px; height: 10px; border-radius: 5px; background: #c7c7cc; position: relative; cursor: pointer; }
+  .tsw::after { content: ""; position: absolute; top: 1px; left: 1px; width: 8px; height: 8px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .tsw.on { background: var(--green, #34c759); }
+  .tsw.on::after { left: 9px; }
+  .tsw::before { content: ""; position: absolute; inset: -6px -2px; }
 </style>
 <script>if (/[?&]view=gisinfo/.test(location.search)) document.documentElement.classList.add("gisinfo");
-if (/[?&]view=sitemetrics/.test(location.search)) document.documentElement.classList.add("smwin");</script>
+if (/[?&]view=sitemetrics/.test(location.search)) document.documentElement.classList.add("smwin");
+if (/[?&]view=terrain/.test(location.search)) document.documentElement.classList.add("tpwin");
+if (/[?&]view=constraint/.test(location.search)) document.documentElement.classList.add("cswin");
+if (/[?&]view=floorplans/.test(location.search)) document.documentElement.classList.add("fpwin");</script>
 </head>
 <body>
 <h1>PUPA Forma <span class="tag hidden" id="devTag">DEV</span></h1>
 
 <div class="seg" id="mainSeg">
-  <button data-page="graphics" class="on">Graphics</button>
-  <button data-page="analysis">Analysis</button>
-  <button data-page="tools">Tools</button>
-  <button data-page="gis">GIS</button>
-  <button data-page="metrics">Metrics</button>
+  <button data-page="graphics" class="on"><span class="tsw" data-t="graphics"></span><span class="tlab">Graphics</span></button>
+  <button data-page="analysis"><span class="tsw" data-t="analysis"></span><span class="tlab">Analysis</span></button>
+  <button data-page="tools"><span class="tsw" data-t="tools"></span><span class="tlab">Tools</span></button>
+  <button data-page="gis"><span class="tsw" data-t="gis"></span><span class="tlab">GIS</span></button>
+  <button data-page="land"><span class="tsw" data-t="land"></span><span class="tlab">Landscape</span></button>
 </div>
 <div id="status">Connecting…</div>
 <div id="gis_infowin"></div>
@@ -580,10 +798,10 @@ if (/[?&]view=sitemetrics/.test(location.search)) document.documentElement.class
 
 <!-- ================= GRAPHICS ================= -->
 <div id="page-graphics">
-  <div class="card">
-    <div class="row"><span class="lbl"><b>Style</b></span>
+  <div class="card grp">
+    <div class="ghd"><b>Style</b><button class="icon" id="pr_head" title="Save or manage looks"><span class="chev" id="pr_chev">›</span></button>
       <label class="switch" title="Off: Forma's own look"><input type="checkbox" id="g_on"><span></span></label></div>
-    <div class="row"><div class="chips left" id="pr_chips"></div><button class="icon" id="pr_head" title="Save or manage looks"><span class="chev" id="pr_chev">›</span></button></div>
+    <div class="chips left" id="pr_chips"></div>
     <div class="fnbody hidden" id="pr_body">
       <div id="pr_list"></div>
       <div class="row"><input type="text" id="pr_name" placeholder="Name" class="txt">
@@ -622,8 +840,8 @@ if (/[?&]view=sitemetrics/.test(location.search)) document.documentElement.class
     </div>
   </div>
 
-  <div class="card">
-    <div class="row"><span class="lbl">Camera <span class="hidden" id="cam_sub"></span></span>
+  <div class="card grp">
+    <div class="ghd"><b>Camera <span class="hidden" id="cam_sub"></span></b>
       <div class="seg mini" id="cam_seg"><button data-t="orthographic">Axo</button><button data-t="perspective">Perspective</button></div></div>
     <div class="row disclosure" id="set_head"><span class="lbl">Settings</span><span class="chev" id="set_chev">›</span></div>
     <div class="fnbody hidden" id="set_body">
@@ -653,45 +871,41 @@ if (/[?&]view=sitemetrics/.test(location.search)) document.documentElement.class
 <!-- ================= ANALYSIS ================= -->
 <div id="page-analysis" class="hidden">
   <div class="section" id="aboveSection">
-    <div class="section-head"><span>Floors above</span></div>
-    <div class="card">
-      <div class="row"><span class="lbl">Highlight floors above</span>
-        <label class="switch"><input type="checkbox" id="ab_on"><span></span></label></div>
-      <div class="row ab-dep"><span class="lbl">Above floor</span>
-        <div class="stepper"><button id="ab_minus">−</button><span id="ab_floor">5</span><button id="ab_plus">+</button></div></div>
-      <div class="row ab-dep"><span class="lbl">Quick</span><div class="chips" id="ab_quick">
-        <button data-f="3">3</button><button data-f="5">5</button><button data-f="7">7</button><button data-f="9">9</button><button data-f="12">12</button></div></div>
-      <div class="row ab-dep"><span class="lbl">Colour</span><input type="color" id="ab_col" value="#007aff"></div>
-      <div class="row ab-dep"><span class="lbl">Include base buildings</span>
-        <label class="switch"><input type="checkbox" id="ab_base"><span></span></label></div>
-      <div class="row ab-dep"><span class="lbl">Floor height without floor data <div class="sub">Used for base buildings and plain masses</div></span>
-        <input type="number" class="num" id="ab_fh" value="3" step="0.1" min="1"> m</div>
+    <div class="card grp">
+      <div class="ghd"><b>Floors above</b><button class="eye" data-set="ab_set" title="Settings"></button><label class="switch" title="Highlight floors above"><input type="checkbox" id="ab_on"><span></span></label></div>
+      <div class="row inl ab-dep"><span class="lbl">Above floor</span>
+        <span class="inline"><div class="chips" id="ab_quick"><button data-f="3">3</button><button data-f="5">5</button><button data-f="7">7</button><button data-f="9">9</button><button data-f="12">12</button></div>
+        <div class="stepper"><button id="ab_minus">−</button><span id="ab_floor">5</span><button id="ab_plus">+</button></div></span></div>
+      <div class="det hidden" id="ab_set">
+        <div class="row ab-dep"><span class="lbl">Colour</span><input type="color" id="ab_col" value="#007aff"></div>
+        <div class="row ab-dep"><span class="lbl">Include base buildings</span>
+          <label class="switch"><input type="checkbox" id="ab_base"><span></span></label></div>
+        <div class="row ab-dep"><span class="lbl">Floor height without floor data <div class="sub">Used for base buildings and plain masses</div></span>
+          <span class="inline"><input type="number" class="num" id="ab_fh" value="3" step="0.1" min="1"><span class="unit">m</span></span></div>
+      </div>
+      <div class="foot" id="ab_foot">Proposal buildings use their own floor heights from Forma.</div>
     </div>
-    <div class="foot" id="ab_foot">Proposal buildings use their own floor heights from Forma.</div>
   </div>
 
   <div class="section" id="distSection">
-    <div class="section-head"><span>Distance between buildings</span><span class="count" id="ds_count"></span></div>
-    <div class="card">
-      <div class="row"><span class="lbl">Highlight close buildings</span>
-        <label class="switch"><input type="checkbox" id="ds_on"><span></span></label></div>
-      <div class="row ds-dep"><span class="lbl">Not closer than <div class="sub">Closer pairs count as joined and are skipped</div></span>
-        <span><input type="number" class="num" id="ds_from" min="0" step="0.5"> m</span></div>
-      <div class="row ds-dep"><span class="lbl">Not further than</span>
-        <span><input type="number" class="num" id="ds_to" min="0" step="0.5"> m</span></div>
-      <div class="row ds-dep"><span class="lbl">Quick</span><div class="chips" id="ds_quick">
-        <button data-r="2-6">2–6 m</button><button data-r="2-8">2–8 m</button><button data-r="2-12">2–12 m</button><button data-r="6-12">6–12 m</button></div></div>
-      <div class="row ds-dep"><span class="lbl">Gradient <div class="sub">Closer facades get the stronger colour</div></span>
-        <label class="switch"><input type="checkbox" id="ds_grad"><span></span></label></div>
-      <div class="row ds-dep"><span class="lbl" id="ds_colLbl">Colour</span><input type="color" id="ds_col"></div>
-      <div class="row ds-dep ds-grad"><span class="lbl">Colour at the far limit</span><input type="color" id="ds_farCol"></div>
-      <div class="row ds-dep"><span class="lbl">Distance on facades <div class="sub">One number in the centre of each group</div></span>
-        <label class="switch"><input type="checkbox" id="ds_labels"><span></span></label></div>
-      <div class="row ds-dep"><span class="lbl">Highlight colour <div class="sub">For affected units</div></span><input type="color" id="ds_hoverCol"></div>
-      <div class="row ds-dep ds-lab"><span class="lbl">Text colour</span><input type="color" id="ds_labelCol"></div>
-      <div class="row ds-dep ds-lab"><span class="lbl">Text height</span><span><input type="number" class="num" id="ds_labelSize" min="0.3" step="0.1"> m</span></div>
-      <div class="row ds-dep"><span class="lbl">Include base buildings <div class="sub">Also check proposal buildings against context</div></span>
-        <label class="switch"><input type="checkbox" id="ds_base"><span></span></label></div>
+    <div class="card grp">
+      <div class="ghd"><b>Distance between buildings <span class="src count" id="ds_count"></span></b><button class="eye" data-set="ds_set" title="Settings"></button><label class="switch" title="Highlight close buildings"><input type="checkbox" id="ds_on"><span></span></label></div>
+      <div class="row inl ds-dep"><span class="lbl">Range</span><div class="chips" id="ds_quick">
+        <button data-r="2-6">2–6</button><button data-r="2-8">2–8</button><button data-r="2-12">2–12</button><button data-r="6-12">6–12 m</button></div></div>
+      <div class="row inl ds-dep" title="Closer pairs count as joined and are skipped"><span class="lbl">From – to</span>
+        <span class="inline"><input type="number" class="num" id="ds_from" min="0" step="0.5"><span class="unit">–</span><input type="number" class="num" id="ds_to" min="0" step="0.5"><span class="unit">m</span><span class="inline"><span class="lbl hidden" id="ds_colLbl">Colour</span><input type="color" id="ds_col"></span></span></div>
+      <div class="det hidden" id="ds_set">
+        <div class="row ds-dep"><span class="lbl">Gradient <div class="sub">Closer facades get the stronger colour</div></span>
+          <label class="switch"><input type="checkbox" id="ds_grad"><span></span></label></div>
+        <div class="row ds-dep ds-grad"><span class="lbl">Colour at the far limit</span><input type="color" id="ds_farCol"></div>
+        <div class="row ds-dep"><span class="lbl">Distance on facades <div class="sub">One number in the centre of each group</div></span>
+          <label class="switch"><input type="checkbox" id="ds_labels"><span></span></label></div>
+        <div class="row ds-dep ds-lab"><span class="lbl">Text colour</span><input type="color" id="ds_labelCol"></div>
+        <div class="row ds-dep ds-lab"><span class="lbl">Text height</span><span class="inline"><input type="number" class="num" id="ds_labelSize" min="0.3" step="0.1"><span class="unit">m</span></span></div>
+        <div class="row ds-dep"><span class="lbl">Highlight colour <div class="sub">For affected units</div></span><input type="color" id="ds_hoverCol"></div>
+        <div class="row ds-dep"><span class="lbl">Include base buildings <div class="sub">Also check proposal buildings against context</div></span>
+          <label class="switch"><input type="checkbox" id="ds_base"><span></span></label></div>
+      </div>
       <div id="ds_sum" class="ds-dep hidden">
         <div class="row"><span class="lbl">Facade in range</span><span class="val" id="ds_sFacade"></span></div>
         <div class="row"><span class="lbl">Floors affected</span><span class="val" id="ds_sFloors"></span></div>
@@ -701,55 +915,85 @@ if (/[?&]view=sitemetrics/.test(location.search)) document.documentElement.class
           <label class="switch"><input type="checkbox" id="ds_units"><span></span></label></div>
         <div class="row"><span class="lbl"></span><button class="btn" id="ds_csv">Copy CSV</button></div>
       </div>
-      <div class="row ds-dep disclosure" id="ds_head"><span class="lbl">Details <div class="sub" id="ds_sub">–</div></span><span class="chev" id="ds_chev">›</span></div>
+      <div class="row ds-dep disclosure" id="ds_head"><span class="lbl">Details <span class="src" id="ds_sub">–</span></span><span class="chev" id="ds_chev">›</span></div>
       <div class="fnbody hidden" id="ds_list"></div>
+      <div class="foot">Checked floor by floor: from every metre of each proposal building facade, straight out to the first wall of another building at the same height. Distances are grouped in 1 m steps; each group shows its shortest distance in its centre, if the number fits. Units need floors split into units in Forma. Vegetation is never counted.</div>
     </div>
-    <div class="foot">Checked floor by floor: from every metre of each proposal building facade, straight out to the first wall of another building at the same height. Distances are grouped in 1 m steps; each group shows its shortest distance in its centre, if the number fits. Units need floors split into units in Forma. Vegetation is never counted.</div>
   </div>
 
   <div class="section" id="cutSection">
-    <div class="section-head"><span>Floor cut</span></div>
-    <div class="card">
-      <div class="row"><span class="lbl">Cut the model at a floor <div class="sub">Everything above is hidden; the floor shows as a plan with walls and function colours</div></span>
-        <label class="switch"><input type="checkbox" id="ct_on"><span></span></label></div>
-      <div class="row ct-dep"><span class="lbl">Floor</span>
-        <div class="stepper"><button id="ct_minus">−</button><span id="ct_floor">1</span><button id="ct_plus">+</button></div></div>
-      <div class="row ct-dep"><span class="lbl">Next floor means <div class="sub" id="ct_modeSub"></div></span>
-        <div class="seg mini" id="ct_mode" style="width:150px"><button data-m="level">Next level</button><button data-m="own">Own floor</button></div></div>
-      <div class="row ct-dep"><span class="lbl">Ground level <div class="sub" id="ct_gSub"></div></span>
-        <span class="inline"><span class="inline" id="ct_gBox"><input type="number" class="num" id="ct_ground" step="0.1" style="width:56px"><span class="unit">m</span></span><div class="seg mini" id="ct_gMode" style="width:100px"><button data-g="0">Auto</button><button data-g="1">Set</button></div></span></div>
-      <div class="row ct-dep"><span class="lbl">Cut height above the floor</span><span><input type="number" class="num" id="ct_h" min="0.5" step="0.1"> m</span></div>
-      <div class="row ct-dep"><span class="lbl">Wall thickness <div class="sub">outside, between units</div></span>
-        <span class="inline"><input type="number" class="num" id="ct_ext" min="0.05" step="0.05"><span class="unit">,</span><input type="number" class="num" id="ct_int" min="0.05" step="0.05"><span class="unit">m</span></span></div>
-      <div class="row ct-dep"><span class="lbl">Wall colour <div class="sub">Function: a wall between two functions shows both</div></span>
-        <span class="inline"><span id="ct_colBox"><input type="color" id="ct_col"></span><div class="seg mini" id="ct_wall" style="width:120px"><button data-w="0">Grey</button><button data-w="1">Function</button></div></span></div>
-      <div class="row ct-dep"><span class="lbl">Function colours <div class="sub">Off: floors in light grey</div></span>
-        <label class="switch"><input type="checkbox" id="ct_fn"><span></span></label></div>
-      <div class="row ct-dep"><span class="lbl">Cut <div class="sub">Buildings and generic models. Base uses the floor height without floor data</div></span>
-        <div class="seg mini" id="ct_scope" style="width:170px"><button data-b="0">Proposal</button><button data-b="1">Proposal + base</button></div></div>
+    <div class="card grp">
+      <div class="ghd"><b>Floor cut</b><button class="eye" data-set="ct_set" title="Settings"></button><label class="switch" title="Cut the model at a floor: everything above is hidden; the floor shows as a plan with walls and function colours"><input type="checkbox" id="ct_on"><span></span></label></div>
+      <div class="row inl ct-dep"><span class="lbl">Floor</span>
+        <span class="inline"><div class="seg mini" id="ct_mode" style="width:140px"><button data-m="level">Next level</button><button data-m="own">Own floor</button></div>
+        <div class="stepper"><button id="ct_minus">−</button><span id="ct_floor">1</span><button id="ct_plus">+</button></div></span></div>
+      <div class="row inl ct-dep"><span class="lbl">Cut <div class="sub">Buildings and generic models. Base uses the floor height without floor data</div></span>
+        <div class="seg mini" id="ct_scope" style="width:140px"><button data-b="0">Proposal</button><button data-b="1">With base</button></div></div>
+      <span class="hidden" id="ct_modeSub"></span>
+      <div class="det hidden" id="ct_set">
+        <div class="row ct-dep"><span class="lbl">Ground level <span class="hidden" id="ct_gSub"></span></span>
+          <span class="inline"><span class="inline" id="ct_gBox"><input type="number" class="num" id="ct_ground" step="0.1" style="width:56px"><span class="unit">m</span></span><div class="seg mini" id="ct_gMode" style="width:100px"><button data-g="0">Auto</button><button data-g="1">Set</button></div></span></div>
+        <div class="row ct-dep"><span class="lbl">Cut height above the floor</span><span class="inline"><input type="number" class="num" id="ct_h" min="0.5" step="0.1"><span class="unit">m</span></span></div>
+        <div class="row ct-dep"><span class="lbl">Wall thickness <div class="sub">outside, between units</div></span>
+          <span class="inline"><input type="number" class="num" id="ct_ext" min="0.05" step="0.05"><span class="unit">,</span><input type="number" class="num" id="ct_int" min="0.05" step="0.05"><span class="unit">m</span></span></div>
+        <div class="row ct-dep"><span class="lbl">Wall colour <div class="sub">Function: a wall between two functions shows both</div></span>
+          <span class="inline"><span id="ct_colBox"><input type="color" id="ct_col"></span><div class="seg mini" id="ct_wall" style="width:120px"><button data-w="0">Grey</button><button data-w="1">Function</button></div></span></div>
+        <div class="row ct-dep"><span class="lbl">Function colours <div class="sub">Off: floors in light grey</div></span>
+          <label class="switch"><input type="checkbox" id="ct_fn"><span></span></label></div>
+      </div>
+      <div class="foot">One cut level for the whole model: floors are counted from the lowest proposal building upwards, also through buildings standing on others. Unit outlines and functions come from Forma's floor plans; buildings without them get an outer wall only, and a proposal building without floor data counts as one floor. Generic models are cut at the same level as the proposal buildings. Windows, balconies and soft shadows are paused while the cut is on.</div>
     </div>
-    <div class="foot">One cut level for the whole model: floors are counted from the lowest proposal building upwards, also through buildings standing on others. Unit outlines and functions come from Forma's floor plans; buildings without them get an outer wall only, and a proposal building without floor data counts as one floor. Generic models are cut at the same level as the proposal buildings. Windows, balconies and soft shadows are paused while the cut is on.</div>
   </div>
 
 </div>
 
-<!-- ================= METRICS ================= -->
+<!-- ================= TOOLS ================= -->
 <div id="page-tools" class="hidden">
   <div class="section">
-    <div class="section-head"><span>Check geometry</span><span class="count" id="gc_count"></span></div>
-    <div class="card">
-      <div class="row"><span class="lbl">Find geometry that is not closed <div class="sub">Open edges are drawn in red, edges where faces meet unevenly in orange</div></span>
-        <span class="inline"><button class="btn" id="gc_clear">Clear</button><button class="btn primary" id="gc_go">Check</button></span></div>
-      <div class="row"><span class="lbl">Check</span><div class="chips"><button id="gc_opt" class="on">Proposal</button><button id="gc_base">Base</button><button id="gc_gen" class="on">Generic models</button></div></div>
-      <div id="gc_list"></div>
+    <div class="card grp" id="fp_card">
+      <div class="ghd"><b>Floor plans <span class="src count" id="fp_count"></span></b><button class="btn primary" id="fp_open" title="Opens the floor plan window: the whole site with a typical floor plan per building (staircase, corridor, units on a 6.5 m grid, sun). Click a building to adjust it, then make Forma buildings">Open</button></div>
+      <div class="gbody"><div id="fp_list"></div></div>
     </div>
-    <div class="foot">A closed (watertight) solid has every edge shared by two faces (or four, where two solids touch). Points closer than 1 mm count as one. Tap a result to fly to it. Fix adds a repaired copy to the proposal (points joined, doubled faces removed, holes closed with flat caps) and keeps the original; the copy is a plain mesh without Forma's floors and functions. It cannot merge volumes that cross each other.</div>
+    <div class="card grp" id="tp_card">
+      <div class="ghd"><b>Terrain pads <span class="src count" id="tp_count"></span></b><button class="icon" id="tp_undo" title="Undo (Ctrl+Z)">↶</button><button class="icon" id="tp_redo" title="Redo (Ctrl+Shift+Z)">↷</button><button class="btn" id="tp_edit" title="Open the editor window: plan with contour lines, snapping, heights, all settings">Edit</button><button class="btn primary" id="tp_newbtn" title="New pad or street, drawn in the Forma view or in the plan">New</button></div>
+      <div class="gbody">
+      <div id="tp_newrow"></div>
+      <div id="tp_list"></div>
+      <div id="tp_planhost" class="hidden"><div id="tp_pbar"></div><canvas id="tp_plan" title="Drag a corner or an edge to move it (snaps), drag inside a flat zone to move it, drag the empty plan to pan, wheel to zoom. Click to choose and set heights. Double-click an edge: new point; a point: delete it. Delete key deletes the chosen one"></canvas><div class="tpread" id="tp_read"></div></div>
+      <div id="tp_body" class="hidden"></div>
+      <div id="tp_foot"></div>
+      </div>
+    </div>
   </div>
   <div class="section">
-    <div class="section-head"><span>Export</span></div>
-    <div class="card">
-      <div class="row disclosure" id="ex_head"><span class="lbl"><b>Export OBJ</b> <div class="sub">Visible layers with their colours, as an .obj and .mtl in a zip</div></span><span class="chev" id="ex_chev">›</span></div>
-      <div class="fnbody hidden" id="ex_body">
+    <div class="card grp" id="dm_card">
+      <div class="ghd"><b>Dimensions <span class="src count" id="dm_count"></span></b><span class="src dmmode" id="dm_mode"></span><button class="icon" id="dm_undo" title="Undo" disabled>↶</button><button class="icon" id="dm_addg" title="New group (new dimensions go into it)">+</button><button class="eye" data-set="dm_set" title="Global settings: rounding, colours, size, background, ends"></button><button class="btn primary" id="dm_new" title="In the 3D view: click the 1st and 2nd point (they snap to corners, edges and faces of buildings and generic models and follow them when they move), then a 3rd click for where the dimension line goes. Further clicks continue the chain on the same line; Esc stops">Measure</button><label class="switch" title="Show or hide all dimensions"><input type="checkbox" id="dm_on" checked><span></span></label></div>
+      <div class="det hidden dmf" data-t="g" id="dm_set"></div>
+      <div class="seg mini" id="dm_type" title="Type of new dimensions"><button data-v="al" title="True length between the points">Aligned</button><button data-v="h" title="Horizontal length (in plan)">Plan</button><button data-v="v" title="Difference in height">Height</button></div>
+      <div class="gbody"><div id="dm_list"></div></div>
+    </div>
+  </div>
+  <div class="section" id="cs_sec">
+    <div class="card grp">
+      <div class="ghd"><b>Building constraint <span class="src count" id="cs_count"></span></b><button class="icon" id="cs_undo" title="Undo the last change (Ctrl+Z / Cmd+Z)" disabled>↶</button><button class="icon" id="cs_win" title="Open the menu in its own window">⧉</button><button class="btn" id="cs_lim" title="Use the selected site limit (or the only one in the proposal)">From site limit</button><button class="btn primary" id="cs_new" title="Draw the site boundary in the 3D view">Draw</button></div>
+      <div class="gbody">
+      <div id="cs_list"></div>
+      <div id="cs_body" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="card grp">
+      <div class="ghd" title="Find geometry that is not closed: open edges are drawn in red, edges where faces meet unevenly in orange"><b>Check geometry <span class="src count" id="gc_count"></span></b><button class="btn" id="gc_clear">Clear</button><button class="btn primary" id="gc_go">Check</button></div>
+      <div class="chips left"><button id="gc_opt" class="on">Proposal</button><button id="gc_base">Base</button><button id="gc_gen" class="on">Generic models</button></div>
+      <div class="gbody"><div id="gc_list"></div></div>
+      <div class="foot">A closed (watertight) solid has every edge shared by two faces (or four, where two solids touch). Points closer than 1 mm count as one. Tap a result to fly to it. Fix adds a repaired copy to the proposal (points joined, doubled faces removed, holes closed with flat caps) and keeps the original; the copy is a plain mesh without Forma's floors and functions. It cannot merge volumes that cross each other.</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="card grp">
+      <div class="ghd disclosure" id="ex_head" title="Visible layers with their colours, as an .obj and .mtl in a zip"><b>Export OBJ</b><span class="chev" id="ex_chev">›</span></div>
+      <div class="det hidden" id="ex_body">
         <div class="row"><span class="lbl">Include</span><div class="chips"><button id="ex_lines" class="on">Lines</button><button id="ex_fx" class="on">Windows, balconies</button><button id="ex_terrain">Terrain</button></div></div>
         <div class="row"><span class="lbl">Up axis <div class="sub">Y for Blender, 3ds Max, Cinema 4D; Z for Rhino, SketchUp</div></span><div class="seg mini" id="ex_up" style="width:90px"><button data-u="y" class="on">Y</button><button data-u="z">Z</button></div></div>
         <div class="row"><span class="lbl"></span><button class="btn primary" id="ex_go">Export</button></div>
@@ -759,20 +1003,41 @@ if (/[?&]view=sitemetrics/.test(location.search)) document.documentElement.class
 </div>
 
 <!-- ================= LANDSCAPE ================= -->
-<div id="page-land" class="hidden"></div>
+<div id="page-land" class="hidden">
+  <div class="card grp">
+    <div class="ghd"><b>Landscape</b><button class="icon" id="ld_undo" title="Undo (Ctrl+Z)">↶</button><button class="btn primary" id="ld_planBtn" title="Edit elements in their own window: the plan, the tools and the settings of the chosen element">Edit elements</button><label class="switch" title="Show or hide all landscape"><input type="checkbox" id="ld_on" checked><span></span></label></div>
+    <div class="row inl"><span class="lbl">New</span><div class="chips left" id="ld_add"><button data-k="courtyard" title="Draw the zone in the 3D view; then add paths">Courtyard</button><button data-k="plaza" title="Draw a paved shape; then add green and water shapes">Plaza</button><button data-k="parking" title="Draw the parking area">Parking</button><button id="ld_addGrp" class="grpb" title="A new group; the chosen element goes into it">+ Group</button></div></div>
+    <div class="row inl"><span class="lbl">Entourage</span><div class="chips" id="ld_style"><button data-v="colour">Colour</button><button data-v="white" title="White, like a physical model">White</button></div></div>
+  </div>
+  <div id="ld_items" class="card tree hidden"></div>
+  <div class="card grp hidden shut" id="ld_planCard">
+    <div class="ghd" id="ld_planHead"><span class="chev">›</span><b>Edit elements</b><span class="src" title="Click an element or one of its parts to choose it; its settings are shown beside the plan. Drag the dark round handle to move the whole element, the light one to move only the chosen part. Corners and edges: drag; double-click a corner to delete it. Wheel: zoom; drag elsewhere: move the view.">i</span>
+      <button class="icon" id="ld_pundo" title="Undo (Ctrl+Z)">↶</button><button class="icon" id="ld_pent" title="Hide entourage in the plan">&#9679;&#8203;&#9632;</button><button class="icon" id="ld_fit" title="Show everything">⤢</button></div>
+    <div id="ld_ptools" class="ptools"></div>
+    <div id="ld_pstatus" class="pstatus"></div>
+    <div id="ld_pmode" class="pmode hidden">…<button class="btn" id="ld_pdone">Done</button></div>
+    <div class="pwrap"><div class="pcan"><div id="ld_psel" class="psel"></div><canvas id="ld_plan" tabindex="0"></canvas></div><div id="ld_props"></div></div>
+  </div>
+  <div class="card grp hidden" id="ld_profCard">
+    <div class="ghd"><b>Street profiles</b><span class="src" id="ld_pW"></span><button class="icon" id="ld_pAdd" title="New profile: a copy of this one">+</button><button class="icon" id="ld_pDel" title="Delete this profile">×</button></div>
+    <div class="chips left" id="ld_pChips"></div>
+    <div class="row inl"><input class="txt" id="ld_pName" title="Name of the profile"><select id="ld_pCentre" title="Where the drawn line runs in this profile"><option value="road">Roadway centre</option><option value="mid">Profile centre</option></select></div>
+    <canvas id="ld_pv" title="Click a field to choose it"></canvas>
+    <div id="ld_fields"></div>
+  </div>
+</div>
 
 <div id="page-gis" class="hidden">
   <div class="section" id="gis_sec">
-    <div class="section-head gishead"><span>Layers</span><span class="count" id="gis_count"></span><button class="btn" id="gis_infoAll" title="Click a spot in the model: the data of every layer in the catalogue there">Info: all</button><button class="icon" id="gis_reload" title="Reload all layers from their servers and draw them again">↻</button><label class="switch" title="All GIS layers on or off"><input type="checkbox" id="gis_on" checked><span></span></label></div>
-    <div class="card grp hidden" id="gis_info"></div>
-    <div class="card grp">
-      <div class="ghd"><b>Views</b><button class="icon" id="gis_prMore" title="Save or delete views"><span class="chev">⋯</span></button></div>
-      <div class="chips left" id="gis_prChips"></div>
+    <div class="card grp" id="gis_topCard">
+      <div class="ghd gishead"><b>GIS layers <span class="src count" id="gis_count"></span></b><button class="btn" id="gis_infoAll" title="Click a spot in the model: the data of every layer in the catalogue there">Info: all</button><button class="icon" id="gis_reload" title="Reload all layers from their servers and draw them again">↻</button><label class="switch" title="All GIS layers on or off"><input type="checkbox" id="gis_on" checked><span></span></label></div>
+      <div class="row inl"><span class="lbl">Views</span><div class="chips left" id="gis_prChips"></div><button class="icon" id="gis_prMore" title="Save or delete views"><span class="chev">⋯</span></button></div>
       <div class="pop hidden" id="gis_prBody">
         <div class="row"><input class="txt" id="gis_prName" placeholder="Name of this view"><select id="gis_prWhere" title="Where to keep it"><option value="project">This project</option><option value="studio">PUPA</option></select><button class="btn primary" id="gis_prSave">Save</button></div>
         <div id="gis_prList"></div>
       </div>
     </div>
+    <div class="card grp hidden" id="gis_info"></div>
     <div class="card grp" id="gis_myCard"><div class="ghd"><b>My layers</b><span class="src" title="The top of the list is drawn on top">top on top</span><button class="btn" id="gis_slBtn" title="Make Forma site limits from GIS shapes: select shapes of a snapped layer in Forma first, or click inside shapes (the smallest shape around the click, offset lines too; Esc to stop)">Site limit</button><button class="btn" id="gis_infoBtn" title="Then click a spot in the model: the data of the visible layers there">Info</button></div><div id="gis_my"></div></div>
     <div class="section-head gcathead" id="gis_catHead"><span><span class="chev" id="gis_catChev">›</span> Catalogue</span></div>
     <div class="gcsearch hidden" id="gis_catSearchRow"><input class="txt" id="gis_catSearch" placeholder="Search layers" title="Searches the layer and group names of every map (accents do not matter)"></div>
@@ -780,53 +1045,49 @@ if (/[?&]view=sitemetrics/.test(location.search)) document.documentElement.class
     <div class="section-head gcathead" id="gis_addHead" title="Own map addresses, files, and the area that is drawn"><span><span class="chev" id="gis_addChev">›</span> Add</span></div>
     <div class="card grp hidden" id="gis_addCard">
       <div class="row inl"><input class="txt" id="gis_url" placeholder="ArcGIS or WMS address" title="An ArcGIS MapServer or FeatureServer address, or a WMS address. The server must allow access from Forma."><button class="btn" id="gis_addUrl">Add</button></div>
-      <div class="row inl"><span class="lbl">File</span><button class="btn" id="gis_upload" title="GeoJSON, Shapefile (.zip), DXF, KML, CSV points. Coordinates in LKS94 or WGS84 are found by themselves.">Upload</button><input type="file" id="gis_file" class="hidden" accept=".geojson,.json,.zip,.dxf,.kml,.csv,.txt"></div>
+      <div class="row inl"><span class="lbl">File</span><label class="btn" id="gis_upload" title="GeoPackage (.gpkg), GeoJSON, Shapefile (.zip), DXF, KML, CSV points. Coordinates in LKS94 (also with X north) or WGS84 are found by themselves; a GeoPackage brings its own system. You can also drop files on this page.">Upload<input type="file" id="gis_file" class="vh" multiple accept=".gpkg,.geojson,.json,.zip,.dxf,.kml,.csv,.txt"></label></div>
       <div class="row inl"><span class="lbl">Area</span><div class="chips" id="gis_area" title="What is drawn: the terrain (at most 4 km a side) or a square around the project's centre point"><button data-a="terrain">Terrain</button><button data-a="1000">1 km</button><button data-a="2000">2 km</button><button data-a="4000">4 km</button></div></div>
     </div>
   </div>
 </div>
 
 <div id="page-metrics" class="hidden">
-  <div class="section">
-    <div class="card">
-      <div class="row"><span class="lbl">Buildings</span>
-        <select id="scope"><option value="option">Proposal</option><option value="base">Base</option><option value="all">All</option></select></div>
-      <div class="row"><span class="lbl">Update when selection changes</span>
-        <label class="switch"><input type="checkbox" id="live"><span></span></label></div>
+  <div class="card grp" id="sm_card">
+    <div class="ghd" title="Key figures per site limit (density, intensity, green areas, apartments…)"><b>Site metrics</b><button class="btn primary" id="sm_open" title="Open site metrics in their own window">Open</button></div>
+    <div id="sm_inline" class="hidden"></div>
+  </div>
+  <div class="card grp">
+    <div class="ghd"><b>Building metrics</b><button class="btn" id="btnCsv">Copy CSV</button><button class="btn" id="btnSel">Selected</button><button class="btn primary" id="btnAll">Calculate</button></div>
+    <div class="row inl"><span class="lbl">Buildings</span>
+      <select id="scope"><option value="option">Proposal</option><option value="base">Base</option><option value="all">All</option></select></div>
+    <div class="row inl"><span class="lbl">Update when selection changes</span>
+      <label class="switch"><input type="checkbox" id="live"><span></span></label></div>
+    <div class="seg small" id="subSeg">
+      <button data-tab="facade" class="on">Facades</button>
+      <button data-tab="func">Functions</button>
+      <button data-tab="floors">Floors</button>
     </div>
-  </div>
-  <div class="btns">
-    <button class="btn primary" id="btnAll">Calculate all</button>
-    <button class="btn" id="btnSel">Calculate selected</button>
-    <button class="btn" id="btnCsv">Copy CSV</button>
-  </div>
-  <div class="seg small" id="subSeg">
-    <button data-tab="facade" class="on">Facades</button>
-    <button data-tab="func">Functions</button>
-    <button data-tab="floors">Floors</button>
-  </div>
-  <div class="section" id="facadeOpts">
-    <div class="card">
-      <div class="row"><span class="lbl">North offset</span><span><input type="number" class="num" id="north" value="0" step="1"> °</span></div>
-      <div class="row"><span class="lbl">Wall tolerance</span><span><input type="number" class="num" id="tol" value="5" step="1" min="0" max="45"> °</span></div>
+    <div id="facadeOpts" class="optrows">
+      <div class="row inl"><span class="lbl">North offset</span><span class="inline"><input type="number" class="num" id="north" value="0" step="1"><span class="unit">°</span></span></div>
+      <div class="row inl"><span class="lbl">Wall tolerance</span><span class="inline"><input type="number" class="num" id="tol" value="5" step="1" min="0" max="45"><span class="unit">°</span></span></div>
     </div>
+    <div class="foot" id="note"></div>
   </div>
   <div id="out"></div>
-  <div class="foot" id="note"></div>
 </div>
 
 <script type="module">
 // The panel's code is kept in files under app/ and joined here into one module. A new version adds one file with the text
 // that changed and takes the rest as pieces of the files already there. cuts: file, from, to for each piece, in order.
-const files = ["app/1-7bdadee8.js", "app/2-0c2489b3.js", "app/3-79e2aa9d.js", "app/4-ca99cb88.js", "app/5-089f5afe.js", "app/6-bf6b8793.js", "app/7-329f6ec2.js", "app/8-782c546b.js", "app/d-7270d374.js", "app/d-e6445082-1.js", "app/d-e6445082-2.js", "app/d-e6445082-3.js", "app/d-e6445082-4.js", "app/d-e6445082-5.js"];
-const cuts = [9,0,886,0,427,33642,8,0,3369,9,886,996,8,3369,3789,0,34971,36384,0,36899,42714,8,3789,4755,9,996,1117,8,4755,5406,9,1117,1790,8,5981,7777,9,1790,2625,8,8367,9231,0,48307,48308,1,0,3351,8,9231,9971,1,3351,5468,8,9971,10117,9,2625,3074,8,10497,11257,9,3074,3512,8,11610,12375,1,8561,9256,8,12375,12860,9,3512,3938,1,9548,13918,8,12860,12915,1,13942,16593,8,12915,13538,1,17091,31657,8,13538,14134,1,34788,34791,2,0,3573,8,14134,14191,2,3631,20136,8,14191,14515,2,20406,24994,8,14515,14714,2,25102,25105,3,0,25589,9,3938,4075,3,25705,26543,8,14714,14947,3,26726,46674,4,0,741,8,14947,15725,4,741,1642,8,15725,16943,4,1761,2888,8,16943,24421,4,6632,7050,8,24421,24501,4,7115,7712,8,24501,24865,4,7712,11383,8,24865,24956,9,4075,4092,8,24956,33143,4,14327,15171,8,33143,33321,4,15317,30640,5,0,28144,6,0,17655,8,33321,33593,6,17863,21688,8,33593,34430,6,22572,27119,9,4092,4117,6,27119,28142,8,34430,34502,6,28142,30972,8,34502,34935,6,31461,31562,7,0,798,8,34935,35398,7,1041,3751,8,35398,35486,9,4117,4173,8,35523,36152,9,4173,4774,7,4365,5696,8,36567,37118,9,4774,4903,8,37237,38053,7,7150,9456,8,38053,38114,7,9499,9796,9,4903,5231,7,9890,10360,8,38114,38574,9,5231,5656,8,38932,39432,9,5656,5765,8,39519,39749,7,12941,18507,7,18600,20091,8,39749,39930,9,5765,5868,8,40018,40165,7,22828,27148,9,5868,6023,7,27148,28062,9,6023,6324,7,28062,28583,8,40165,40259,7,28659,31656,9,6324,6527,7,31656,32978,9,6527,7441,7,33528,34024,8,40259,40364,7,34200,35804,8,40364,40454,7,36002,43916,9,7441,8192,7,44260,44419,8,40454,40603,7,44624,46045,8,40603,40616,7,46045,46488,9,8192,35983,10,0,35895,11,0,35561,12,0,35789,7,46488,46697,8,40616,41033,13,0,290,8,41260,41360,7,46697,47174,13,290,357];
+const files = ["app/1-7bdadee8.js", "app/2-0c2489b3.js", "app/3-79e2aa9d.js", "app/4-ca99cb88.js", "app/5-089f5afe.js", "app/6-bf6b8793.js", "app/7-329f6ec2.js", "app/8-782c546b.js", "app/d-560cb3a1.js", "app/d-7270d374.js", "app/d-e6445082-1.js", "app/d-e6445082-2.js", "app/d-e6445082-3.js", "app/d-e6445082-4.js", "app/d-e6445082-5.js"];
+const cuts = [10,0,522,8,0,372242,0,427,33642,9,0,3369,10,886,996,9,3369,3789,0,34971,36384,0,36899,41233,0,41929,42714,9,3789,4755,10,996,1117,9,4755,5406,10,1117,1790,9,5981,7777,10,1790,2625,9,8367,9083,8,372242,372665,9,9219,9231,0,48307,48308,1,0,3351,9,9231,9971,1,3351,5468,9,9971,10117,10,2625,3074,9,10497,11257,10,3074,3512,9,11610,12375,1,8561,9256,9,12375,12860,10,3512,3938,1,9548,13918,9,12860,12915,1,13942,16593,9,12915,13538,1,17091,31657,9,13538,13844,9,13944,14134,1,34788,34791,2,0,3573,9,14134,14191,2,3631,20136,9,14191,14515,2,20406,24994,9,14515,14714,2,25102,25105,3,0,8388,8,372665,372769,3,8510,25589,10,3938,4075,3,25705,26543,9,14714,14947,3,26726,46674,4,0,741,9,14947,15725,4,741,1642,9,15725,16943,4,1761,2888,9,16943,17735,8,372769,372945,9,17735,24421,4,6632,7050,9,24421,24501,4,7115,7712,9,24501,24865,4,7712,11383,9,24865,24956,10,4075,4092,9,24956,33143,4,14327,15171,9,33143,33321,4,15317,29520,8,372945,374187,5,804,23951,8,374187,374286,5,24030,28144,6,0,17655,9,33321,33593,6,17863,21688,9,33593,34430,6,22572,27119,8,374286,374655,6,27346,28142,9,34430,34502,6,28142,30972,9,34502,34935,6,31461,31562,7,0,798,9,34935,35398,7,1041,3751,9,35398,35486,10,4117,4173,9,35523,36152,10,4173,4774,7,4365,5696,9,36567,37118,10,4774,4903,9,37237,38053,7,7150,8818,7,9684,9796,10,4903,5231,7,9890,10360,9,38114,38574,10,5231,5656,9,38932,39432,10,5656,5765,9,39519,39749,7,12941,18507,7,18600,20091,9,39749,39930,10,5765,5868,9,40018,40165,7,22828,27148,10,5868,6023,7,27148,28062,10,6023,6324,8,374655,374737,7,28062,28583,9,40165,40259,7,28659,31656,10,6324,6396,8,374737,375105,7,31656,32978,8,375105,375368,10,6527,7441,7,33528,34024,9,40259,40364,7,34200,35804,9,40364,40454,7,36002,43596,8,375368,379386,7,44354,44419,9,40454,40603,7,44624,46045,9,40603,40616,7,46045,46195,8,379386,379544,7,46303,46488,10,8192,9417,8,379544,380210,10,9935,15379,8,380210,380682,10,15627,19107,8,380682,381180,10,19343,20274,8,381180,381323,10,20274,26812,10,26939,35983,11,0,16828,8,381323,381472,11,16908,34238,8,381472,381573,11,34238,35895,12,0,487,8,381573,387284,12,487,1858,8,387284,389453,12,3128,7288,12,7407,22474,8,389453,389657,12,22581,31597,12,31772,35561,13,0,15678,8,389657,390068,13,16127,31325,8,390068,391371,13,31722,33475,8,391371,392196,13,33723,35010,8,392196,812732,13,35787,35789,7,46488,46697,9,40616,41033,14,0,290,9,41260,41360,7,46697,47090,8,812732,813341];
 try {
   const texts = await Promise.all(files.map(async n => { const r = await fetch(n); if (!r.ok) throw new Error(n + ": " + r.status); return r.text(); }));
   let code = "";
   for (let i = 0; i < cuts.length; i += 3) code += texts[cuts[i]].slice(cuts[i + 1], cuts[i + 2]);
   let h = 2166136261;
   for (let i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); }
-  if (code.length !== 440470 || (h >>> 0) !== 3061557730) throw new Error("the parts do not fit together. Reload the page in a minute");
+  if (code.length !== 1242948 || (h >>> 0) !== 4086335385) throw new Error("the parts do not fit together. Reload the page in a minute");
   await import(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
 } catch (e) {
   console.error(e);
